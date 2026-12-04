@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Classic Roll — Ficha Coop & Painel Solo/Narrador V5.3</title>
+<title>Classic Roll — Ficha Coop & Painel Solo/Narrador V6</title>
 <style>
   :root {
     --bg: #0c0d11;
@@ -579,6 +579,59 @@
     overflow-y: auto;
   }
 
+
+  /* Tutorial Guiado Interativo (V6) */
+  .tour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: auto;
+    display: none;
+  }
+  .tour-overlay.open { display: block; }
+  .tour-spotlight {
+    position: fixed;
+    border-radius: 10px;
+    box-shadow: 0 0 0 9999px rgba(6, 7, 11, 0.82), 0 0 0 2px var(--accent), 0 0 24px var(--accent-glow);
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 96;
+  }
+  .tour-card {
+    position: fixed;
+    z-index: 98;
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 15px 16px;
+    width: 370px;
+    max-width: calc(100vw - 24px);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85);
+    transition: all 0.25s ease;
+  }
+  .tour-step-pill {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(217, 119, 6, 0.4);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .tour-progress {
+    height: 4px;
+    background: var(--bg-input);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 10px 0 12px;
+  }
+  .tour-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+
   @media (min-width: 1040px) {
     .container { padding-right: 425px; }
   }
@@ -591,17 +644,18 @@
   <div class="brand">
     <span class="brand-badge">CLASSIC ROLL</span>
     <div>
-      <h1>Ficha Coop & Solo / Narrador <span class="badge">V5.3</span></h1>
+      <h1>Ficha Coop & Solo / Narrador <span class="badge">V6</span></h1>
       <small>Exploração & Fantasia Estranha • Wyrdlands</small>
     </div>
   </div>
 
-  <div class="mode-switch">
+  <div class="mode-switch" id="tourModeSwitch">
     <button class="mode-btn active" id="modePlayerBtn" onclick="setAppMode('player')">⚔️ Jogador</button>
     <button class="mode-btn" id="modeNarratorBtn" onclick="setAppMode('narrator')">🧭 Narrador & Solo</button>
   </div>
 
-  <div class="top-actions">
+  <div class="top-actions" id="tourTopActions">
+    <button onclick="startTour(0)" id="tutorialBtn" class="btn-info" title="Abrir guia interativo de navegação pela ficha">❓ Tutorial</button>
     <button onclick="openCoopModal()" id="coopStatusBtn">🌐 Sala Co-op</button>
     <button onclick="toggleSound()" id="soundBtn">🔊 Som: ON</button>
     <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" title="Cor de Destaque">
@@ -623,7 +677,7 @@
     <div id="charactersContainer" style="display:flex;flex-direction:column;gap:18px;"></div>
 
     <!-- BARRA DE ADICIONAR NOVO PERSONAGEM ABAIXO DA FICHA -->
-    <div class="card" style="border-style:dashed;border-color:var(--accent);background:rgba(217,119,6,0.05);">
+    <div class="card" id="tourAddCharCard" style="border-style:dashed;border-color:var(--accent);background:rgba(217,119,6,0.05);">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
           <strong style="color:var(--accent);font-size:14px;">➕ Grupo / Múltiplos Personagens</strong>
@@ -637,7 +691,7 @@
     </div>
 
     <!-- DIÁRIO DE EXPEDIÇÃO COMPARTILHADO -->
-    <div class="card">
+    <div class="card" id="tourJournalCard">
       <div class="card-header">
         <div class="card-title">📖 Diário de Expedição do Grupo</div>
       </div>
@@ -783,7 +837,7 @@
   <div class="dock-body" id="dockBody">
 
     <!-- 1. RECURSOS DA EXPEDIÇÃO -->
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;">
+    <div id="tourResourcesBox" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">🎒 Recursos da Expedição</span>
         <span class="badge" id="resourceStatusBadge">2 — Normal</span>
@@ -819,7 +873,7 @@
     </div>
 
     <!-- 3. ABA COMBATE (TURNOS, DISTÂNCIA, MIRAR & MODO SOLO) -->
-    <div class="combat-box">
+    <div class="combat-box" id="tourCombatBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
         <strong style="font-size:12px;color:var(--danger);text-transform:uppercase;">⚔️ Combate</strong>
         <div style="display:flex;align-items:center;gap:4px;">
@@ -871,7 +925,7 @@
     </div>
 
     <!-- 4. ORÁCULO VRZZN SIMPLIFICADO (SIM / NÃO + LINK COMPLETO) -->
-    <div class="oracle-simple-box">
+    <div class="oracle-simple-box" id="tourOracleBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
         <span style="font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;">🔮 Oráculo VRZZN (Sim / Não)</span>
         <a href="https://guicaol.github.io/VrzznDigital/" target="_blank" rel="noopener" class="btn btn-xs" style="text-decoration:none;" title="Abrir Oráculo VRZZN completo em nova aba">↗ Página Completa</a>
@@ -1004,6 +1058,29 @@
       <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px;">
         <button class="btn-sm" onclick="closeCustomSpellModal()">Cancelar</button>
         <button class="btn-accent btn-sm" onclick="saveCustomSpell()">✨ Salvar & Aprender Magia</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== TUTORIAL INTERATIVO (V6) ==================== -->
+<div class="tour-overlay" id="tourOverlay" onclick="if(event.target===this) endTour()">
+  <div class="tour-spotlight" id="tourSpotlight"></div>
+  <div class="tour-card" id="tourCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="tour-step-pill" id="tourStepPill">Passo 1 de 8</span>
+      <button class="btn-xs" onclick="endTour()" title="Fechar tutorial (ESC)">✕ Fechar</button>
+    </div>
+    <div class="tour-progress"><div class="tour-progress-bar" id="tourProgressBar" style="width:12.5%;"></div></div>
+    <h3 id="tourTitle" style="font-size:15px;color:var(--accent);margin-bottom:6px;"></h3>
+    <p id="tourDesc" style="font-size:12.5px;color:var(--text);line-height:1.5;margin-bottom:10px;"></p>
+    <div id="tourTip" style="font-size:11.5px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:7px 9px;margin-bottom:12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <button class="btn-sm" id="tourPrevBtn" onclick="prevTourStep()">← Anterior</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm" onclick="endTour()">Pular</button>
+        <button class="btn-accent btn-sm" id="tourNextBtn" onclick="nextTourStep()">Próximo →</button>
       </div>
     </div>
   </div>
@@ -3064,6 +3141,199 @@ function resetDockPosition() {
   dock.style.top = "64px";
 }
 
+
+/* ==================== TUTORIAL INTERATIVO DE NAVEGAÇÃO (V6) ==================== */
+let tourIndex = 0;
+let tourActive = false;
+
+const TOUR_STEPS = [
+  {
+    title: "1. Modos Jogador vs. Narrador & Solo",
+    desc: "Alterne a qualquer momento entre a visão de Jogador (fichas dos personagens e diário do grupo) e o painel de Narrador & Solo (gerador de hexes, dungeons, encontros aleatórios e bestiário).",
+    tip: "💡 Dica: Tudo o que você fizer em qualquer aba fica salvo automaticamente no navegador.",
+    target: () => document.getElementById("tourModeSwitch"),
+    prepare: () => { setAppMode("player"); }
+  },
+  {
+    title: "2. Ficha de Personagem & Rolagens Rápidas",
+    desc: "Preencha nome, classe, nível e proteção (que ajusta a CA automaticamente). Clique nos botões 🎲 2d6 em Físico, Mental e SV para rolar testes direto no log com penalidades de condição já aplicadas.",
+    tip: "💡 Dica: Use '🎲 Gerar Aleatório' para criar um aventureiro completo em 1 clique ou '📜 Guia 8 Passos' para revisar a criação.",
+    target: () => document.querySelector(".char-sheet-block"),
+    prepare: () => { setAppMode("player"); }
+  },
+  {
+    title: "3. Abas da Ficha: Armas, Grimório, Itens e Seguidores",
+    desc: "Navegue pelas sub-abas da ficha para gerenciar armas (com checagem automática de alcance), conjurar ou criar magias próprias, controlar flechas/inventário e contratar seguidores com teste de Moral.",
+    tip: "💡 Dica: Na aba Grimório, o botão '💬 Enviar ao Chat' publica a descrição e os patamares da magia para toda a mesa.",
+    target: () => document.querySelector(".char-sheet-block .tabs"),
+    prepare: () => { setAppMode("player"); }
+  },
+  {
+    title: "4. Grupo & Múltiplos Personagens",
+    desc: "Jogando solo com um grupo ou controlando aliados? Adicione quantas fichas completas quiser abaixo da ficha principal — em branco ou geradas aleatoriamente.",
+    tip: "💡 Dica: Clique em qualquer ficha para torná-la 'Ativa' nas rolagens gerais.",
+    target: () => document.getElementById("tourAddCharCard"),
+    prepare: () => { setAppMode("player"); }
+  },
+  {
+    title: "5. Janela Flutuante: Dice Roll & Recursos",
+    desc: "Esta janela acompanha você em todas as telas e pode ser arrastada pela barra superior ou minimizada no botão '—'. No topo dela ficam os Recursos da Expedição (1 a 6) e os botões rápidos de 2d6, 3d6 Fácil/Difícil, d66 e Fuga.",
+    tip: "💡 Dica: Clique em '⌖' na barra da janela flutuante se quiser restaurá-la ao canto superior direito.",
+    target: () => document.getElementById("tourResourcesBox"),
+    prepare: () => {
+      const dock = document.getElementById("floatingDock");
+      if (dock.classList.contains("minimized")) toggleDockMinimize();
+    }
+  },
+  {
+    title: "6. Combate, Distância, Mira & Modo Solo",
+    desc: "Adicione inimigos da cena, defina a distância (Curto, Médio, Longo) e clique em '🎯 Mirar'. Seus ataques comparam automaticamente com a CA do alvo e avisam se a arma está fora de alcance. Com o '🤖 Modo Solo' ativo, os monstros atacam e testam Moral sozinhos!",
+    tip: "💡 Dica: Você também pode ajustar a distância de cada monstro individualmente no cartão dele.",
+    target: () => document.getElementById("tourCombatBox"),
+    prepare: () => {
+      const dock = document.getElementById("floatingDock");
+      if (dock.classList.contains("minimized")) toggleDockMinimize();
+    }
+  },
+  {
+    title: "7. Oráculo VRZZN Integrado",
+    desc: "Precisa responder uma dúvida rápida de Sim ou Não durante o jogo? Digite a pergunta, escolha Improvável, 50/50 ou Provável e receba a resposta com detecção de duplos — ou abra a página completa do VRZZN no link ao lado.",
+    tip: "💡 Dica: Todas as consultas ao Oráculo também ficam registradas no histórico de dados.",
+    target: () => document.getElementById("tourOracleBox"),
+    prepare: () => {
+      const dock = document.getElementById("floatingDock");
+      if (dock.classList.contains("minimized")) toggleDockMinimize();
+    }
+  },
+  {
+    title: "8. Diário, Sala Co-op, Tema & Backup JSON",
+    desc: "Registre anotações, monstros derrotados e tesouros no Diário de Expedição. Na barra superior, conecte-se com amigos na '🌐 Sala Co-op', mute/ative sons, personalize a cor 🎨 e exporte/importe sua campanha em JSON.",
+    tip: "🎉 Tudo pronto! Você pode reabrir este tutorial a qualquer momento clicando em '❓ Tutorial' no topo.",
+    target: () => document.getElementById("tourTopActions"),
+    prepare: () => { setAppMode("player"); }
+  }
+];
+
+function startTour(step = 0) {
+  playTone(540);
+  tourActive = true;
+  tourIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, step));
+  document.getElementById("tourOverlay").classList.add("open");
+  renderTourStep();
+}
+
+function endTour() {
+  playTone(340);
+  tourActive = false;
+  document.getElementById("tourOverlay").classList.remove("open");
+}
+
+function nextTourStep() {
+  if (tourIndex >= TOUR_STEPS.length - 1) {
+    endTour();
+    return;
+  }
+  playTone(500);
+  tourIndex++;
+  renderTourStep();
+}
+
+function prevTourStep() {
+  if (tourIndex <= 0) return;
+  playTone(440);
+  tourIndex--;
+  renderTourStep();
+}
+
+function renderTourStep() {
+  if (!tourActive) return;
+  const step = TOUR_STEPS[tourIndex];
+  if (step.prepare) step.prepare();
+
+  const total = TOUR_STEPS.length;
+  document.getElementById("tourStepPill").textContent = `Passo ${tourIndex + 1} de ${total}`;
+  document.getElementById("tourProgressBar").style.width = `${((tourIndex + 1) / total) * 100}%`;
+  document.getElementById("tourTitle").textContent = step.title;
+  document.getElementById("tourDesc").textContent = step.desc;
+  document.getElementById("tourTip").textContent = step.tip;
+
+  const prevBtn = document.getElementById("tourPrevBtn");
+  prevBtn.disabled = tourIndex === 0;
+  prevBtn.style.opacity = tourIndex === 0 ? "0.45" : "1";
+
+  const nextBtn = document.getElementById("tourNextBtn");
+  nextBtn.textContent = tourIndex === total - 1 ? "Concluir ✔" : "Próximo →";
+
+  const el = step.target ? step.target() : null;
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(positionTourElements, 140);
+  } else {
+    positionTourElements();
+  }
+}
+
+function positionTourElements() {
+  if (!tourActive) return;
+  const step = TOUR_STEPS[tourIndex];
+  const el = step.target ? step.target() : null;
+  const spot = document.getElementById("tourSpotlight");
+  const card = document.getElementById("tourCard");
+
+  if (!el) {
+    spot.style.display = "none";
+    card.style.left = Math.max(12, (window.innerWidth - card.offsetWidth) / 2) + "px";
+    card.style.top = Math.max(12, (window.innerHeight - card.offsetHeight) / 2) + "px";
+    return;
+  }
+
+  const rect = el.getBoundingClientRect();
+  const pad = 6;
+  spot.style.display = "block";
+  spot.style.left = Math.max(4, rect.left - pad) + "px";
+  spot.style.top = Math.max(4, rect.top - pad) + "px";
+  spot.style.width = Math.min(window.innerWidth - 8, rect.width + pad * 2) + "px";
+  spot.style.height = Math.min(window.innerHeight - 8, rect.height + pad * 2) + "px";
+
+  const cw = card.offsetWidth || 370;
+  const ch = card.offsetHeight || 230;
+  const margin = 12;
+
+  let left = rect.left;
+  let top = rect.bottom + margin;
+
+  // Se não couber abaixo, tenta acima
+  if (top + ch > window.innerHeight - margin) {
+    top = rect.top - ch - margin;
+  }
+  // Se ainda não couber (ex.: elemento dentro da janela flutuante à direita), coloca à esquerda do elemento
+  if (top < margin || top + ch > window.innerHeight - margin) {
+    top = Math.max(margin, Math.min(window.innerHeight - ch - margin, rect.top));
+    if (rect.left - cw - margin >= margin) {
+      left = rect.left - cw - margin;
+    } else if (rect.right + margin + cw <= window.innerWidth - margin) {
+      left = rect.right + margin;
+    } else {
+      left = Math.max(margin, (window.innerWidth - cw) / 2);
+      top = Math.max(margin, window.innerHeight - ch - margin);
+    }
+  }
+
+  left = Math.max(margin, Math.min(window.innerWidth - cw - margin, left));
+  top = Math.max(margin, Math.min(window.innerHeight - ch - margin, top));
+
+  card.style.left = left + "px";
+  card.style.top = top + "px";
+}
+
+window.addEventListener("resize", () => { if (tourActive) positionTourElements(); });
+window.addEventListener("keydown", e => {
+  if (!tourActive) return;
+  if (e.key === "Escape") endTour();
+  else if (e.key === "ArrowRight") nextTourStep();
+  else if (e.key === "ArrowLeft") prevTourStep();
+});
+
 /* ==================== SALA CO-OP ==================== */
 function openCoopModal() { document.getElementById("coopModal").classList.add("open"); }
 function closeCoopModal() { document.getElementById("coopModal").classList.remove("open"); }
@@ -3154,7 +3424,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${mainName.toLowerCase().replace(/\s+/g, "-")}-v5.3.json`;
+  a.download = `${mainName.toLowerCase().replace(/\s+/g, "-")}-v6.json`;
   a.click();
 }
 function importJSON(ev) {
@@ -3209,7 +3479,7 @@ window.addEventListener("DOMContentLoaded", () => {
   renderBestiary();
   initFloatingDock();
   updateAllUI();
-  addLog("🎲 Classic Roll V5.3 Pronto", "Ficha corrigida com sanitização segura, migração V4/JSON blindada e controles estáveis.");
+  addLog("🎲 Classic Roll V6 Pronto", "Versão final fechada! Clique em ❓ Tutorial no topo para um tour interativo pela ficha.");
 });
 </script>
 </body>
