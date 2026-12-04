@@ -22,14 +22,18 @@
     --purple: #a855f7;
     --radius: 10px;
     --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-scale: 1;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    font-size: calc(14px * var(--font-scale));
+  }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font);
-    font-size: 14px;
+    font-size: 1rem;
     line-height: 1.45;
     min-height: 100vh;
     padding-bottom: 90px;
@@ -61,15 +65,15 @@
     font-weight: 800;
     padding: 4px 8px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 0.86rem;
     letter-spacing: 0.5px;
   }
   .brand h1 {
-    font-size: 16px;
+    font-size: 1.14rem;
     font-weight: 700;
     letter-spacing: 0.3px;
   }
-  .brand small { color: var(--text-muted); font-size: 11px; display: block; }
+  .brand small { color: var(--text-muted); font-size: 0.79rem; display: block; }
 
   .mode-switch {
     display: flex;
@@ -86,7 +90,7 @@
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 0.86rem;
     transition: 0.2s;
   }
   .mode-btn.active {
@@ -101,6 +105,35 @@
     gap: 6px;
   }
 
+  .font-size-controls {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 1px 3px;
+    gap: 2px;
+  }
+  .font-size-controls button {
+    border: none;
+    background: transparent;
+    padding: 4px 6px;
+    font-size: 0.79rem;
+  }
+  .font-size-controls button:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .font-size-label {
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 36px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
   button, .btn {
     background: var(--bg-card);
     color: var(--text);
@@ -108,7 +141,7 @@
     padding: 6px 10px;
     border-radius: 7px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 0.86rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -129,8 +162,8 @@
   .btn-success:hover { background: rgba(16, 185, 129, 0.18); border-color: var(--success); }
   .btn-info { border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
   .btn-info:hover { background: rgba(59, 130, 246, 0.18); border-color: var(--info); }
-  .btn-sm { padding: 4px 8px; font-size: 11px; }
-  .btn-xs { padding: 2px 6px; font-size: 10px; }
+  .btn-sm { padding: 4px 8px; font-size: 0.79rem; }
+  .btn-xs { padding: 2px 6px; font-size: 0.72rem; }
 
   /* Layout Grid */
   .container {
@@ -161,7 +194,7 @@
     border-bottom: 1px solid var(--border);
   }
   .card-title {
-    font-size: 14px;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--accent);
     text-transform: uppercase;
@@ -195,7 +228,7 @@
     border-radius: 6px;
     padding: 6px 8px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.93rem;
     width: 100%;
   }
   input:focus, select:focus, textarea:focus {
@@ -203,7 +236,7 @@
     border-color: var(--accent);
   }
   label {
-    font-size: 11px;
+    font-size: 0.79rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.4px;
@@ -225,7 +258,7 @@
     color: var(--text-muted);
     padding: 6px 11px;
     border-radius: 7px;
-    font-size: 12px;
+    font-size: 0.86rem;
     cursor: pointer;
   }
   .tab-btn.active {
@@ -260,7 +293,7 @@
     position: relative;
     cursor: pointer;
     text-align: center;
-    font-size: 11px;
+    font-size: 0.79rem;
     color: var(--text-muted);
   }
   .portrait-box img {
@@ -290,13 +323,13 @@
     position: relative;
   }
   .stat-box .val {
-    font-size: 22px;
+    font-size: 1.57rem;
     font-weight: 800;
     color: #fff;
     margin: 4px 0;
   }
   .stat-box .sub {
-    font-size: 11px;
+    font-size: 0.79rem;
     color: var(--text-muted);
   }
   .stat-controls {
@@ -311,7 +344,7 @@
     display: inline-block;
     padding: 2px 7px;
     border-radius: 99px;
-    font-size: 10px;
+    font-size: 0.72rem;
     font-weight: 700;
     background: var(--accent-soft);
     color: var(--accent);
@@ -363,7 +396,7 @@
   .dock-header:active { cursor: grabbing; }
   .dock-title {
     font-weight: 800;
-    font-size: 13px;
+    font-size: 0.93rem;
     color: var(--accent);
     display: flex;
     align-items: center;
@@ -389,7 +422,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 12px;
+    font-size: 0.86rem;
   }
   .log-entry {
     padding: 6px 8px;
@@ -418,7 +451,7 @@
     border-left: 3px solid var(--purple);
     border-radius: 6px;
     padding: 7px 9px;
-    font-size: 12px;
+    font-size: 0.86rem;
     display: none;
   }
 
@@ -444,7 +477,7 @@
   .dist-btn {
     justify-content: center;
     padding: 5px 4px;
-    font-size: 11px;
+    font-size: 0.79rem;
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-muted);
@@ -483,19 +516,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12px;
+    font-size: 0.86rem;
   }
   .out-of-range-text {
     color: var(--danger);
     font-weight: 700;
-    font-size: 11px;
+    font-size: 0.79rem;
     display: block;
     margin-top: 3px;
   }
   .in-range-text {
     color: var(--success);
     font-weight: 700;
-    font-size: 11px;
+    font-size: 0.79rem;
     display: block;
     margin-top: 3px;
   }
@@ -534,7 +567,7 @@
     border-left: 3px solid var(--accent);
     border-radius: 7px;
     padding: 9px;
-    font-size: 12px;
+    font-size: 0.86rem;
     margin-top: 8px;
     white-space: pre-line;
   }
@@ -551,7 +584,7 @@
     border: 1px solid var(--border);
     border-radius: 7px;
     padding: 7px;
-    font-size: 11px;
+    font-size: 0.79rem;
     cursor: pointer;
   }
   .hex-cell.current { border-color: var(--accent); background: var(--accent-soft); }
@@ -614,7 +647,7 @@
     background: var(--accent-soft);
     color: var(--accent);
     border: 1px solid rgba(217, 119, 6, 0.4);
-    font-size: 11px;
+    font-size: 0.79rem;
     font-weight: 800;
     padding: 2px 8px;
     border-radius: 99px;
@@ -655,6 +688,11 @@
   </div>
 
   <div class="top-actions" id="tourTopActions">
+    <div class="font-size-controls" title="Ajustar tamanho do texto (clique na % para restaurar)">
+      <button onclick="changeFontScale(-0.1)" title="Diminuir texto">A-</button>
+      <span class="font-size-label" id="fontScaleLabel" onclick="resetFontScale()">100%</span>
+      <button onclick="changeFontScale(0.1)" title="Aumentar texto">A+</button>
+    </div>
     <button onclick="startTour(0)" id="tutorialBtn" class="btn-info" title="Abrir guia interativo de navegação pela ficha">❓ Tutorial</button>
     <button onclick="openCoopModal()" id="coopStatusBtn">🌐 Sala Co-op</button>
     <button onclick="toggleSound()" id="soundBtn">🔊 Som: ON</button>
@@ -680,8 +718,8 @@
     <div class="card" id="tourAddCharCard" style="border-style:dashed;border-color:var(--accent);background:rgba(217,119,6,0.05);">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
-          <strong style="color:var(--accent);font-size:14px;">➕ Grupo / Múltiplos Personagens</strong>
-          <div style="font-size:12px;color:var(--text-muted);">Crie ou gere quantos personagens adicionais precisar para jogar em grupo solo ou controlar aliados completos.</div>
+          <strong style="color:var(--accent);font-size:1rem;">➕ Grupo / Múltiplos Personagens</strong>
+          <div style="font-size:0.86rem;color:var(--text-muted);">Crie ou gere quantos personagens adicionais precisar para jogar em grupo solo ou controlar aliados completos.</div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button class="btn-sm" onclick="addNewCharacterSheet(false)">📝 Criar Nova Ficha em Branco</button>
@@ -723,7 +761,7 @@
           <input type="number" id="jtVal" placeholder="Valor PO" min="0" value="0">
           <button class="btn-accent btn-sm" onclick="addJournalTreasure()">+ Registrar</button>
         </div>
-        <div style="margin-bottom:8px;font-size:12px;">Total Recuperado: <strong id="treasureTotalPO">0 PO</strong> (= <strong id="treasureTotalXP">0 XP</strong> ao retornar seguro)</div>
+        <div style="margin-bottom:8px;font-size:0.86rem;">Total Recuperado: <strong id="treasureTotalPO">0 PO</strong> (= <strong id="treasureTotalXP">0 XP</strong> ao retornar seguro)</div>
         <div id="journalTreasuresList"></div>
       </div>
 
@@ -782,7 +820,7 @@
             <button class="btn-sm" onclick="advanceDungeonTurn(1)">⏱️ +1 Turno</button>
             <button class="btn-sm" onclick="resetDungeonTurns()">🔄 Zerar Turnos</button>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+          <div style="font-size:0.79rem;color:var(--text-muted);margin-top:4px;">
             A cada <b>3 turnos</b> verifica Encontro (1d6: 1-2). A cada <b>6 turnos</b> checa Recursos.
           </div>
           <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
@@ -839,13 +877,13 @@
     <!-- 1. RECURSOS DA EXPEDIÇÃO -->
     <div id="tourResourcesBox" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <span style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">🎒 Recursos da Expedição</span>
+        <span style="font-size:0.79rem;font-weight:800;color:var(--accent);text-transform:uppercase;">🎒 Recursos da Expedição</span>
         <span class="badge" id="resourceStatusBadge">2 — Normal</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <div style="display:flex;align-items:center;gap:5px;">
           <button class="btn-xs" onclick="modResources(-1)">-1</button>
-          <strong id="resourceValDisplay" style="font-size:18px;">2</strong><span style="color:var(--text-muted);font-size:11px;">/6</span>
+          <strong id="resourceValDisplay" style="font-size:1.28rem;">2</strong><span style="color:var(--text-muted);font-size:0.79rem;">/6</span>
           <button class="btn-xs" onclick="modResources(1)">+1</button>
         </div>
         <div style="display:flex;gap:4px;">
@@ -853,7 +891,7 @@
           <button class="btn-xs" onclick="rollInitialPrep()">Prep. Inicial</button>
         </div>
       </div>
-      <div id="resourceWarning" style="display:none;margin-top:5px;font-size:11px;color:#fca5a5;background:rgba(239,68,68,0.15);padding:4px 6px;border-radius:5px;">
+      <div id="resourceWarning" style="display:none;margin-top:5px;font-size:0.79rem;color:#fca5a5;background:rgba(239,68,68,0.15);padding:4px 6px;border-radius:5px;">
         ⚠️ <b>Sem Recursos (6):</b> -1 em rolagens (dias 1-2), -2 após 2 dias, e SV diária a partir do 3º dia!
       </div>
     </div>
@@ -875,9 +913,9 @@
     <!-- 3. ABA COMBATE (TURNOS, DISTÂNCIA, MIRAR & MODO SOLO) -->
     <div class="combat-box" id="tourCombatBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-        <strong style="font-size:12px;color:var(--danger);text-transform:uppercase;">⚔️ Combate</strong>
+        <strong style="font-size:0.86rem;color:var(--danger);text-transform:uppercase;">⚔️ Combate</strong>
         <div style="display:flex;align-items:center;gap:4px;">
-          <label style="display:inline-flex;align-items:center;gap:3px;margin:0;cursor:pointer;font-size:10px;color:var(--text);">
+          <label style="display:inline-flex;align-items:center;gap:3px;margin:0;cursor:pointer;font-size:0.72rem;color:var(--text);">
             <input type="checkbox" id="soloCombatToggle" checked onchange="toggleSoloCombat(this.checked)"> 🤖 Modo Solo
           </label>
           <button class="btn-xs" onclick="rollInitiative()">🎲 Init</button>
@@ -885,7 +923,7 @@
       </div>
 
       <!-- Barra de Turnos -->
-      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-input);padding:5px 8px;border-radius:7px;border:1px solid var(--border);font-size:11px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-input);padding:5px 8px;border-radius:7px;border:1px solid var(--border);font-size:0.79rem;">
         <span>Rodada <strong id="combatRoundDisplay">1</strong> • <strong id="combatSideDisplay" style="color:var(--accent);">Turno Jogadores</strong></span>
         <button class="btn-xs btn-accent" onclick="nextCombatTurn()">Próx. ⏭️</button>
       </div>
@@ -893,8 +931,8 @@
       <!-- Seletor de Distância Global do Encontro -->
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-          <span style="font-size:10px;color:var(--text-muted);font-weight:700;">DISTÂNCIA PADRÃO DA CENA:</span>
-          <span id="distanceHint" style="font-size:10px;color:var(--accent);">Curto (Corpo a corpo / Perto)</span>
+          <span style="font-size:0.72rem;color:var(--text-muted);font-weight:700;">DISTÂNCIA PADRÃO DA CENA:</span>
+          <span id="distanceHint" style="font-size:0.72rem;color:var(--accent);">Curto (Corpo a corpo / Perto)</span>
         </div>
         <div class="distance-bar">
           <button class="dist-btn active" id="distCurto" onclick="setCombatDistance('Curto')">Curto</button>
@@ -905,12 +943,12 @@
 
       <!-- Adicionar Monstro na Cena -->
       <div style="display:flex;gap:4px;">
-        <select id="sceneMonsterSelect" style="font-size:11px;padding:4px;"></select>
+        <select id="sceneMonsterSelect" style="font-size:0.79rem;padding:4px;"></select>
         <button class="btn-accent btn-xs" onclick="addSceneMonster()">+ Cena</button>
       </div>
 
       <!-- Alvo Mirado Ativo -->
-      <div id="targetedBanner" style="display:none;font-size:11px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);padding:4px 7px;border-radius:6px;justify-content:space-between;align-items:center;">
+      <div id="targetedBanner" style="display:none;font-size:0.79rem;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);padding:4px 7px;border-radius:6px;justify-content:space-between;align-items:center;">
         <span>🎯 Mirando: <strong id="targetedName"></strong> (CA <span id="targetedCA"></span> • <span id="targetedDist"></span>)</span>
         <button class="btn-xs" onclick="clearTarget()">✕</button>
       </div>
@@ -927,11 +965,11 @@
     <!-- 4. ORÁCULO VRZZN SIMPLIFICADO (SIM / NÃO + LINK COMPLETO) -->
     <div class="oracle-simple-box" id="tourOracleBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-        <span style="font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;">🔮 Oráculo VRZZN (Sim / Não)</span>
+        <span style="font-size:0.79rem;font-weight:800;color:var(--purple);text-transform:uppercase;">🔮 Oráculo VRZZN (Sim / Não)</span>
         <a href="https://guicaol.github.io/VrzznDigital/" target="_blank" rel="noopener" class="btn btn-xs" style="text-decoration:none;" title="Abrir Oráculo VRZZN completo em nova aba">↗ Página Completa</a>
       </div>
       <div style="display:flex;gap:4px;">
-        <input type="text" id="vrzznQuestionInput" placeholder="Pergunta de Sim ou Não..." style="font-size:11px;padding:4px 6px;">
+        <input type="text" id="vrzznQuestionInput" placeholder="Pergunta de Sim ou Não..." style="font-size:0.79rem;padding:4px 6px;">
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
         <button class="btn-xs" onclick="askVrzznOracle('Improvável')" title="2d6 ≥ 9">Improvável</button>
@@ -951,7 +989,7 @@
       <div class="card-title">🌐 Sala Co-op (Sincronização de Mesa)</div>
       <button class="btn-xs" onclick="closeCoopModal()">✕</button>
     </div>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+    <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">
       Crie ou entre em uma mesa pelo mesmo código para compartilhar rolagens, magias enviadas ao chat, combate, alvo mirado, distância e Recursos da Expedição em tempo real.
     </p>
     <div style="display:flex;gap:6px;margin-bottom:10px;">
@@ -960,7 +998,7 @@
       <button class="btn-sm" onclick="createRandomRoom()">Gerar</button>
       <button class="btn-danger btn-sm" id="leaveCoopBtn" onclick="leaveCoopRoom()" style="display:none;">🚪 Sair da Mesa</button>
     </div>
-    <div id="coopRoomInfo" style="font-size:12px;background:var(--bg-card);padding:8px;border-radius:7px;border:1px solid var(--border);">
+    <div id="coopRoomInfo" style="font-size:0.86rem;background:var(--bg-card);padding:8px;border-radius:7px;border:1px solid var(--border);">
       Nenhuma mesa conectada.
     </div>
   </div>
@@ -973,7 +1011,7 @@
       <div class="card-title">✨ Criar Magia Própria (Regras Classic Roll)</div>
       <button class="btn-xs" onclick="closeCustomSpellModal()">✕</button>
     </div>
-    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">
+    <p style="font-size:0.79rem;color:var(--text-muted);margin-bottom:10px;">
       Defina <b>Alcance</b>, <b>Faixa Natural de Caos</b> (2-2 até 2-5 conforme o risco) e até <b>3 patamares de Dificuldade</b>.
     </p>
     <div style="display:flex;flex-direction:column;gap:8px;">
@@ -1022,7 +1060,7 @@
       </div>
 
       <div style="background:var(--bg-card);padding:8px;border-radius:7px;border:1px solid var(--border);">
-        <strong style="font-size:11px;color:var(--accent);">Patamares de Dificuldade (2d6 + Mental + Nível)</strong>
+        <strong style="font-size:0.79rem;color:var(--accent);">Patamares de Dificuldade (2d6 + Mental + Nível)</strong>
         <div class="grid-2" style="margin-top:6px;">
           <div>
             <label>Patamar 1 — Dificuldade</label>
@@ -1073,9 +1111,9 @@
       <button class="btn-xs" onclick="endTour()" title="Fechar tutorial (ESC)">✕ Fechar</button>
     </div>
     <div class="tour-progress"><div class="tour-progress-bar" id="tourProgressBar" style="width:12.5%;"></div></div>
-    <h3 id="tourTitle" style="font-size:15px;color:var(--accent);margin-bottom:6px;"></h3>
-    <p id="tourDesc" style="font-size:12.5px;color:var(--text);line-height:1.5;margin-bottom:10px;"></p>
-    <div id="tourTip" style="font-size:11.5px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:7px 9px;margin-bottom:12px;"></div>
+    <h3 id="tourTitle" style="font-size:1.07rem;color:var(--accent);margin-bottom:6px;"></h3>
+    <p id="tourDesc" style="font-size:0.89rem;color:var(--text);line-height:1.5;margin-bottom:10px;"></p>
+    <div id="tourTip" style="font-size:0.82rem;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:7px;padding:7px 9px;margin-bottom:12px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
       <button class="btn-sm" id="tourPrevBtn" onclick="prevTourStep()">← Anterior</button>
       <div style="display:flex;gap:6px;">
@@ -1294,6 +1332,7 @@ function normalizeCharacter(raw, index = 0) {
 /* ==================== ESTADO GLOBAL ==================== */
 let state = {
   accent: "#d97706",
+  fontScale: 1,
   sound: true,
   activeCharIdx: 0,
   chars: [createDefaultCharacter(0)],
@@ -1382,7 +1421,7 @@ function addLog(title, detail, type = "", broadcast = true) {
   const entry = document.createElement("div");
   entry.className = `log-entry ${type}`;
   const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  entry.innerHTML = `<div style="display:flex;justify-content:space-between;gap:4px;"><strong>${title}</strong><span style="color:var(--text-muted);font-size:10px;white-space:nowrap;">${time}</span></div><div style="margin-top:2px;">${detail}</div>`;
+  entry.innerHTML = `<div style="display:flex;justify-content:space-between;gap:4px;"><strong>${title}</strong><span style="color:var(--text-muted);font-size:0.72rem;white-space:nowrap;">${time}</span></div><div style="margin-top:2px;">${detail}</div>`;
   log.prepend(entry);
   if (broadcast && coopChannel) {
     const sender = getActiveChar().name || "Aventureiro";
@@ -1675,7 +1714,7 @@ function soloMonsterAction(id) {
 
   addLog(
     `🤖 ${m.name} → ${escapeAttr(target.name)} [${mDist}]`,
-    `${atkStr}: 2d6 [${rAtk.rolls.join(", ")}]${m.atkBonus ? ` +${m.atkBonus}` : ""} = <strong>${totalAtk}</strong> vs CA ${target.ca}${dmgTxt}<br><span style="font-size:11px;color:var(--text-muted);">Especial: ${m.special}</span>`,
+    `${atkStr}: 2d6 [${rAtk.rolls.join(", ")}]${m.atkBonus ? ` +${m.atkBonus}` : ""} = <strong>${totalAtk}</strong> vs CA ${target.ca}${dmgTxt}<br><span style="font-size:0.79rem;color:var(--text-muted);">Especial: ${m.special}</span>`,
     "combat"
   );
   renderSceneMonsters();
@@ -1706,7 +1745,7 @@ function renderSceneMonsters() {
   }
 
   if (state.combat.monsters.length === 0) {
-    list.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px;">Nenhum inimigo na cena. Adicione acima para mirar e combater.</div>`;
+    list.innerHTML = `<div style="font-size:0.79rem;color:var(--text-muted);text-align:center;padding:8px;">Nenhum inimigo na cena. Adicione inimigos acima para mirar e combater.</div>`;
     return;
   }
 
@@ -1729,10 +1768,10 @@ function renderSceneMonsters() {
             <button class="btn-xs" onclick="removeSceneMonster('${m.id}')" title="Remover">✕</button>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin:3px 0;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.79rem;color:var(--text-muted);margin:3px 0;display:flex;justify-content:space-between;align-items:center;">
           <span>PV: <strong style="color:#fff;">${m.hpCur}/${m.hpMax}</strong> • CA: <strong>${m.ca}</strong> • Moral: ${m.moral}</span>
           ${!isDead ? `
-            <select onchange="setMonsterDistance('${m.id}', this.value)" style="width:auto;padding:1px 4px;font-size:10px;" title="Distância deste monstro">
+            <select onchange="setMonsterDistance('${m.id}', this.value)" style="width:auto;padding:1px 4px;font-size:0.72rem;" title="Distância deste monstro">
               <option value="Curto" ${mDist==="Curto"?"selected":""}>Curto</option>
               <option value="Médio" ${mDist==="Médio"?"selected":""}>Médio</option>
               <option value="Longo" ${mDist==="Longo"?"selected":""}>Longo</option>
@@ -1936,7 +1975,7 @@ function shareSpellToChat(cIdx, spellName) {
   const diffsSummary = sp.diffs.map(d => `<b>Dif ${d.d}:</b> ${escapeAttr(d.e)}`).join(" | ");
   addLog(
     `📜 Grimório (${escapeAttr(char.name || `Personagem #${cIdx+1}`)}): ${escapeAttr(sp.name)}`,
-    `Alcance: <strong>${sp.range}</strong> • Caos: <strong>${sp.chaos[0]}-${sp.chaos[1]}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br><em>${escapeAttr(sp.desc)}</em><br><span style="font-size:11px;color:var(--text-muted);">${diffsSummary}</span>`,
+    `Alcance: <strong>${sp.range}</strong> • Caos: <strong>${sp.chaos[0]}-${sp.chaos[1]}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br><em>${escapeAttr(sp.desc)}</em><br><span style="font-size:0.79rem;color:var(--text-muted);">${diffsSummary}</span>`,
     "info"
   );
 }
@@ -1968,7 +2007,7 @@ function castSpell(cIdx, spellName, diff) {
 
   addLog(
     `✨ ${escapeAttr(char.name || `Personagem #${cIdx+1}`)}: ${escapeAttr(sp.name)} (Dif ${diff})`,
-    `Alcance: <strong>${sp.range}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br>Natural 2d6: <strong>${r.sum}</strong> [${r.rolls.join(", ")}] ${fmtMod(char.ment)}${lvlBonus ? ` +${lvlBonus}(Nív)` : ""}${pen ? ` (${pen})` : ""} = <strong>${total}</strong> → ${success ? `<span style="color:var(--success)">SUCESSO!</span> (${effectTxt})` : '<span style="color:var(--danger)">FALHA!</span>'}<br><span style="font-size:11px;color:var(--text-muted);">${escapeAttr(sp.desc)}</span>${triggeredChaos ? `<br><strong style="color:var(--purple)">🌀 CONTATO COM O CAOS (${chaosMin}-${chaosMax})!</strong>` : ""}`,
+    `Alcance: <strong>${sp.range}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br>Natural 2d6: <strong>${r.sum}</strong> [${r.rolls.join(", ")}] ${fmtMod(char.ment)}${lvlBonus ? ` +${lvlBonus}(Nív)` : ""}${pen ? ` (${pen})` : ""} = <strong>${total}</strong> → ${success ? `<span style="color:var(--success)">SUCESSO!</span> (${effectTxt})` : '<span style="color:var(--danger)">FALHA!</span>'}<br><span style="font-size:0.79rem;color:var(--text-muted);">${escapeAttr(sp.desc)}</span>${triggeredChaos ? `<br><strong style="color:var(--purple)">🌀 CONTATO COM O CAOS (${chaosMin}-${chaosMax})!</strong>` : ""}`,
     triggeredChaos ? "chaos" : (success ? "success" : "combat")
   );
 
@@ -2338,7 +2377,7 @@ function renderAllCharacters() {
         <div class="range-target-panel">
           <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:200px;">
             <span>🎯 <strong>Alvo Mirado em Cena:</strong></span>
-            <select onchange="setTargetMonster(this.value)" style="width:auto;flex:1;padding:4px 6px;font-size:12px;">
+            <select onchange="setTargetMonster(this.value)" style="width:auto;flex:1;padding:4px 6px;font-size:0.86rem;">
               <option value="">-- Sem alvo mirado --</option>
               ${aliveMonsters.map(m => `<option value="${m.id}" ${targetedMonster && targetedMonster.id === m.id ? "selected" : ""}>${escapeAttr(m.name)} (CA ${m.ca} • Distância: ${m.distance || state.combat.distance})</option>`).join("")}
             </select>
@@ -2366,7 +2405,7 @@ function renderAllCharacters() {
         <div class="item-row" style="${outOfRange ? "border-color:rgba(239,68,68,0.55);" : ""}">
           <div style="flex:1;min-width:140px;">
             <input type="text" value="${escapeAttr(w.name)}" onchange="state.chars[${cIdx}].weapons[${wIdx}].name=this.value;saveLocal();" style="font-weight:700;margin-bottom:4px;">
-            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:0.79rem;">
               <select onchange="state.chars[${cIdx}].weapons[${wIdx}].dmg=this.value;saveLocal();" style="width:auto;padding:3px 6px;">
                 <option value="1d3" ${w.dmg==="1d3"?"selected":""}>Improvisada (1d3)</option>
                 <option value="1d6" ${w.dmg==="1d6"?"selected":""}>Comum (1d6)</option>
@@ -2406,7 +2445,7 @@ function renderAllCharacters() {
             </label>
             <button class="btn-xs btn-danger" onclick="removeSkill(${cIdx}, ${sIdx})">✕</button>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);">${info.desc}</div>
+          <div style="font-size:0.79rem;color:var(--text-muted);">${info.desc}</div>
           <div style="display:flex;gap:6px;align-items:center;">
             <input type="text" placeholder="Detalhe (ex.: Espada, Ferreiro, Élfico...)" value="${escapeAttr(s.note)}" onchange="state.chars[${cIdx}].skills[${sIdx}].note=this.value;saveLocal();" style="flex:1;">
             ${s.name === "Preparo" ? `
@@ -2421,7 +2460,7 @@ function renderAllCharacters() {
     }).join("");
 
     const spellsHtml = (char.spells || []).length === 0
-      ? `<div style="color:var(--text-muted);font-size:12px;">Nenhuma magia aprendida ainda. Aprenda pelo catálogo ou crie sua própria magia acima.</div>`
+      ? `<div style="color:var(--text-muted);font-size:0.86rem;">Nenhuma magia aprendida ainda. Aprenda pelo catálogo ou crie sua própria magia acima.</div>`
       : char.spells.map(name => {
           const sp = allSpells.find(s => s.name === name);
           if (!sp) return "";
@@ -2441,10 +2480,10 @@ function renderAllCharacters() {
                   <button class="btn-xs btn-danger" onclick="forgetSpell(${cIdx}, '${safeSpellName}')">✕</button>
                 </div>
               </div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${escapeAttr(sp.desc)}</div>
+              <div style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">${escapeAttr(sp.desc)}</div>
               <div style="display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--bg-input);padding:5px 7px;border-radius:6px;border:1px solid var(--border);">
-                <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">🎯 Alvo da Magia:</span>
-                <select onchange="setSpellTarget(${cIdx}, '${safeSpellName}', this.value)" style="font-size:11px;padding:3px 6px;">
+                <span style="font-size:0.79rem;color:var(--text-muted);white-space:nowrap;">🎯 Alvo da Magia:</span>
+                <select onchange="setSpellTarget(${cIdx}, '${safeSpellName}', this.value)" style="font-size:0.79rem;padding:3px 6px;">
                   ${spellTargetOpts.map(o => `<option value="${escapeAttr(o.value)}" ${currentTarget === o.value ? "selected" : ""}>${escapeAttr(o.label)}</option>`).join("")}
                 </select>
               </div>
@@ -2464,12 +2503,12 @@ function renderAllCharacters() {
 
     const moral = getCharFollowerMoral(char);
     const followersHtml = (char.followers || []).length === 0
-      ? `<div style="color:var(--text-muted);font-size:12px;">Nenhum seguidor contratado para este personagem.</div>`
+      ? `<div style="color:var(--text-muted);font-size:0.86rem;">Nenhum seguidor contratado para este personagem.</div>`
       : char.followers.map((f, fIdx) => `
         <div class="item-row">
           <div style="flex:1;min-width:160px;">
             <input type="text" value="${escapeAttr(f.name)}" onchange="state.chars[${cIdx}].followers[${fIdx}].name=this.value;saveLocal();" style="font-weight:700;margin-bottom:3px;">
-            <div style="font-size:11px;color:var(--text-muted);">
+            <div style="font-size:0.79rem;color:var(--text-muted);">
               PV: <strong>${f.hpCur}/${f.hpMax}</strong> • CA: ${f.ca} • Fís ${fmtMod(f.phys)} • Men ${fmtMod(f.ment)} • Moral ${moral} (${f.wage} PO/dia)
             </div>
           </div>
@@ -2502,7 +2541,7 @@ function renderAllCharacters() {
             </div>
           </div>
 
-          <div style="display:${char.guideOpen ? "block" : "none"};background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
+          <div style="display:${char.guideOpen ? "block" : "none"};background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.86rem;">
             <strong>Criação Oficial (8 Passos):</strong>
             1. Role 2d6 para <b>Físico</b> e <b>Mental</b> (2: -2 | 3-4: -1 | 5-9: 0 | 10-11: +1 | 12: +2).
             2. <b>SV</b> inicial = 9.
@@ -2625,7 +2664,7 @@ function renderAllCharacters() {
           </div>
 
           <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <span style="font-size:11px;color:var(--text-muted);font-weight:700;">CONDIÇÕES:</span>
+            <span style="font-size:0.79rem;color:var(--text-muted);font-weight:700;">CONDIÇÕES:</span>
             <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.exhausted?"checked":""} onchange="state.chars[${cIdx}].conditions.exhausted=this.checked;saveLocal();"> Exausto (-1)</label>
             <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.frightened?"checked":""} onchange="state.chars[${cIdx}].conditions.frightened=this.checked;saveLocal();"> Amedrontado (-1)</label>
             <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.poisoned?"checked":""} onchange="state.chars[${cIdx}].conditions.poisoned=this.checked;saveLocal();"> Envenenado</label>
@@ -2667,7 +2706,7 @@ function renderAllCharacters() {
                 <div>
                   <strong>Insistência na Conjuração:</strong>
                   <span class="badge badge-purple">+${char.insistence || 0} na faixa de Caos</span>
-                  <div style="font-size:11px;color:var(--text-muted);">Cada falha consecutiva na mesma magia sobe a faixa natural de Caos em +1 (até 2-12).</div>
+                  <div style="font-size:0.79rem;color:var(--text-muted);">Cada falha consecutiva na mesma magia sobe a faixa natural de Caos em +1 (até 2-12).</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="btn-sm" onclick="resetInsistence(${cIdx})">🔄 Resetar Insistência</button>
@@ -2692,7 +2731,7 @@ function renderAllCharacters() {
                 <div style="display:flex;align-items:center;gap:6px;">
                   <strong>🏹 Flechas:</strong>
                   <button class="btn-xs" onclick="state.chars[${cIdx}].arrows=Math.max(0,state.chars[${cIdx}].arrows-1);renderAllCharacters();saveLocal();">-1</button>
-                  <span style="font-weight:800;font-size:15px;">${char.arrows}</span>
+                  <span style="font-weight:800;font-size:1.07rem;">${char.arrows}</span>
                   <button class="btn-xs" onclick="state.chars[${cIdx}].arrows+=1;renderAllCharacters();saveLocal();">+1</button>
                   <button class="btn-xs" onclick="addCharArrowsRoll(${cIdx})">🎲 +4d6</button>
                 </div>
@@ -2709,7 +2748,7 @@ function renderAllCharacters() {
               <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
                 <div>
                   <strong>Moral Base de Seguidores:</strong> <span class="badge">${moral}</span>
-                  <div style="font-size:11px;color:var(--text-muted);">Calculado pelo Mental (+2→8, +1→7, 0→6, -1→5, -2→4).</div>
+                  <div style="font-size:0.79rem;color:var(--text-muted);">Calculado pelo Mental (+2→8, +1→7, 0→6, -1→5, -2→4).</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <select id="hirelingPreset_${cIdx}" style="width:auto;">
@@ -2727,7 +2766,7 @@ function renderAllCharacters() {
               ${followersHtml}
             </div>
 
-            <div class="tab-pane ${activeTab==="tabRules"?"active":""}" style="font-size:12px;">
+            <div class="tab-pane ${activeTab==="tabRules"?"active":""}" style="font-size:0.86rem;">
               <div class="grid-2">
                 <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
                   <strong>Testes & Dificuldades (2d6 + Atributo)</strong>
@@ -2999,9 +3038,9 @@ function renderBestiary() {
         <strong>${b.name} ${b.type === "wyrdoo" ? '<span class="badge badge-purple">Wyrdoo</span>' : ""}</strong>
         <button class="btn-xs btn-accent" onclick="addSceneMonster(${b.idx})">+ Cena</button>
       </div>
-      <div style="font-size:11px;color:var(--accent);margin:3px 0;">DV ${b.dv} | CA ${b.ca} | SV ${b.sv} | Moral ${b.moral}</div>
-      <div style="font-size:11px;"><strong>Ataques:</strong> ${b.attacks.join(" / ")}</div>
-      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${b.special}</div>
+      <div style="font-size:0.79rem;color:var(--accent);margin:3px 0;">DV ${b.dv} | CA ${b.ca} | SV ${b.sv} | Moral ${b.moral}</div>
+      <div style="font-size:0.79rem;"><strong>Ataques:</strong> ${b.attacks.join(" / ")}</div>
+      <div style="font-size:0.79rem;color:var(--text-muted);margin-top:2px;">${b.special}</div>
     </div>
   `).join("");
 }
@@ -3059,7 +3098,7 @@ function renderJournal() {
   document.getElementById("treasureTotalXP").textContent = `${totalPO} XP`;
 }
 
-/* ==================== NAVEGAÇÃO & JANELA FLUTUANTE ==================== */
+/* ==================== NAVEGAÇÃO, TAMANHO DE TEXTO & JANELA FLUTUANTE ==================== */
 function setAppMode(mode) {
   playTone(460);
   document.getElementById("playerView").style.display = mode === "player" ? "flex" : "none";
@@ -3071,6 +3110,27 @@ function setAccentColor(hex) {
   state.accent = hex;
   document.documentElement.style.setProperty("--accent", hex);
   saveLocal();
+}
+function applyFontScale() {
+  const sc = Math.min(1.5, Math.max(0.8, Number(state.fontScale) || 1));
+  state.fontScale = Math.round(sc * 100) / 100;
+  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+  const lbl = document.getElementById("fontScaleLabel");
+  if (lbl) lbl.textContent = Math.round(state.fontScale * 100) + "%";
+}
+function changeFontScale(delta) {
+  playTone(delta > 0 ? 540 : 420);
+  state.fontScale = (Number(state.fontScale) || 1) + delta;
+  applyFontScale();
+  saveLocal();
+  if (typeof tourActive !== "undefined" && tourActive) positionTourElements();
+}
+function resetFontScale() {
+  playTone(480);
+  state.fontScale = 1;
+  applyFontScale();
+  saveLocal();
+  if (typeof tourActive !== "undefined" && tourActive) positionTourElements();
 }
 
 function initFloatingDock() {
@@ -3206,8 +3266,8 @@ const TOUR_STEPS = [
     }
   },
   {
-    title: "8. Diário, Sala Co-op, Tema & Backup JSON",
-    desc: "Registre anotações, monstros derrotados e tesouros no Diário de Expedição. Na barra superior, conecte-se com amigos na '🌐 Sala Co-op', mute/ative sons, personalize a cor 🎨 e exporte/importe sua campanha em JSON.",
+    title: "8. Diário, Tamanho do Texto, Sala Co-op & Backup",
+    desc: "Registre anotações, monstros derrotados e tesouros no Diário de Expedição. Na barra superior, ajuste o tamanho do texto (A- / A+), conecte-se na '🌐 Sala Co-op', mute/ative sons, personalize a cor 🎨 e exporte/importe sua campanha em JSON.",
     tip: "🎉 Tudo pronto! Você pode reabrir este tutorial a qualquer momento clicando em '❓ Tutorial' no topo.",
     target: () => document.getElementById("tourTopActions"),
     prepare: () => { setAppMode("player"); }
@@ -3302,11 +3362,9 @@ function positionTourElements() {
   let left = rect.left;
   let top = rect.bottom + margin;
 
-  // Se não couber abaixo, tenta acima
   if (top + ch > window.innerHeight - margin) {
     top = rect.top - ch - margin;
   }
-  // Se ainda não couber (ex.: elemento dentro da janela flutuante à direita), coloca à esquerda do elemento
   if (top < margin || top + ch > window.innerHeight - margin) {
     top = Math.max(margin, Math.min(window.innerHeight - ch - margin, rect.top));
     if (rect.left - cw - margin >= margin) {
@@ -3459,6 +3517,7 @@ function importJSON(ev) {
 function updateAllUI() {
   document.documentElement.style.setProperty("--accent", state.accent);
   document.getElementById("accentPicker").value = state.accent;
+  applyFontScale();
   document.getElementById("soundBtn").textContent = state.sound ? "🔊 Som: ON" : "🔇 Som: OFF";
   renderAllCharacters();
   renderJournal();
@@ -3479,7 +3538,7 @@ window.addEventListener("DOMContentLoaded", () => {
   renderBestiary();
   initFloatingDock();
   updateAllUI();
-  addLog("🎲 Classic Roll V6 Pronto", "Versão final fechada! Clique em ❓ Tutorial no topo para um tour interativo pela ficha.");
+  addLog("🎲 Classic Roll V6 Pronto", "Versão final fechada! Use A- / A+ no topo para ajustar o texto ou clique em ❓ Tutorial.");
 });
 </script>
 </body>
