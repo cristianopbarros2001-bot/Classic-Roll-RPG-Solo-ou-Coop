@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Classic Roll — Ficha Coop & Painel Solo/Narrador V5.3</title>
+<style>
+  :root {
+    --bg: #0c0d11;
+    --bg-panel: #14161e;
+    --bg-card: #1b1e29;
+    --bg-input: #101218;
+    --border: #2a2f40;
+    --text: #e6e8ef;
+    --text-muted: #9399ad;
+    --accent: #d97706;
+    --accent-soft: rgba(217, 119, 6, 0.16);
+    --accent-glow: rgba(217, 119, 6, 0.38);
+    --danger: #ef4444;
+    --success: #10b981;
+    --info: #3b82f6;
+    --purple: #a855f7;
+    --radius: 10px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(12, 13, 17, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: var(--accent);
+    color: #0b0c0f;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .brand small { color: var(--text-muted); font-size: 11px; display: block; }
+
+  .mode-switch {
+    display: flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    transition: 0.2s;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #0b0c0f;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button, .btn {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); color: #fff; }
+  button:active { transform: scale(0.97); }
+  .btn-accent {
+    background: var(--accent);
+    color: #0c0d11;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { filter: brightness(1.1); color: #0c0d11; }
+  .btn-danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+  .btn-success { border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+  .btn-success:hover { background: rgba(16, 185, 129, 0.18); border-color: var(--success); }
+  .btn-info { border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
+  .btn-info:hover { background: rgba(59, 130, 246, 0.18); border-color: var(--info); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-xs { padding: 2px 6px; font-size: 10px; }
+
+  /* Layout Grid */
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .main-col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Cards & Panels */
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Character Block Wrapper */
+  .char-sheet-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(20, 22, 30, 0.55);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .char-sheet-block.active-char {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
+  }
+
+  /* Inputs */
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: block;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+
+  /* Sub-tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Character Header Grid */
+  .char-hero {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 540px) {
+    .char-hero { grid-template-columns: 1fr; }
+  }
+  .portrait-box {
+    width: 96px;
+    height: 116px;
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    background: var(--bg-input);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .portrait-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 680px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Stat Boxes */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    position: relative;
+  }
+  .stat-box .val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    margin: 4px 0;
+  }
+  .stat-box .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .stat-controls {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  /* Badges & Tags */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(217, 119, 6, 0.3);
+  }
+  .badge-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+  .badge-success { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+  .badge-info { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+  .badge-purple { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
+
+  /* Floating Dice Roll & Combat Window */
+  .floating-dock {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    width: 395px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 80px);
+    z-index: 60;
+    background: var(--bg-panel);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+  .floating-dock.minimized {
+    width: auto !important;
+    height: auto !important;
+    max-height: none;
+  }
+  .floating-dock.minimized .dock-body {
+    display: none;
+  }
+  .dock-header {
+    background: linear-gradient(90deg, var(--bg-card), #181b26);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .dock-header:active { cursor: grabbing; }
+  .dock-title {
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dock-body {
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - 130px);
+  }
+
+  /* Dice Log */
+  .dice-log {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    max-height: 195px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .log-entry {
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+  }
+  .log-entry.chaos { border-left-color: var(--purple); background: rgba(168, 85, 247, 0.1); }
+  .log-entry.combat { border-left-color: var(--danger); }
+  .log-entry.success { border-left-color: var(--success); }
+  .log-entry.info { border-left-color: var(--info); }
+
+  /* Oracle Simplified Box */
+  .oracle-simple-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .oracle-ans-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--purple);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+    display: none;
+  }
+
+  /* Combat Panel inside Dock */
+  .combat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .distance-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--bg-input);
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .dist-btn {
+    justify-content: center;
+    padding: 5px 4px;
+    font-size: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .dist-btn.active {
+    background: var(--accent);
+    color: #0c0d11;
+    font-weight: 800;
+  }
+
+  .monster-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px;
+    transition: 0.15s;
+  }
+  .monster-card.targeted {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger), inset 0 0 14px rgba(239, 68, 68, 0.14);
+  }
+  .monster-card.dead {
+    opacity: 0.5;
+    border-style: dashed;
+  }
+
+  /* Range Status Banner in Attacks Tab */
+  .range-target-panel {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .out-of-range-text {
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 11px;
+    display: block;
+    margin-top: 3px;
+  }
+  .in-range-text {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 11px;
+    display: block;
+    margin-top: 3px;
+  }
+
+  /* Lists & Tables */
+  .item-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .spell-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .spell-diff-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Solo Automation Box */
+  .solo-result {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 7px;
+    padding: 9px;
+    font-size: 12px;
+    margin-top: 8px;
+    white-space: pre-line;
+  }
+
+  /* Hex / Dungeon Grid */
+  .hex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .hex-cell {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .hex-cell.current { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 540px;
+    width: 100%;
+    padding: 16px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  @media (min-width: 1040px) {
+    .container { padding-right: 425px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">CLASSIC ROLL</span>
+    <div>
+      <h1>Ficha Coop & Solo / Narrador <span class="badge">V5.3</span></h1>
+      <small>Exploração & Fantasia Estranha • Wyrdlands</small>
+    </div>
+  </div>
+
+  <div class="mode-switch">
+    <button class="mode-btn active" id="modePlayerBtn" onclick="setAppMode('player')">⚔️ Jogador</button>
+    <button class="mode-btn" id="modeNarratorBtn" onclick="setAppMode('narrator')">🧭 Narrador & Solo</button>
+  </div>
+
+  <div class="top-actions">
+    <button onclick="openCoopModal()" id="coopStatusBtn">🌐 Sala Co-op</button>
+    <button onclick="toggleSound()" id="soundBtn">🔊 Som: ON</button>
+    <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" title="Cor de Destaque">
+      🎨 <input type="color" id="accentPicker" value="#d97706" onchange="setAccentColor(this.value)" style="width:26px;height:24px;padding:0;border:none;background:none;cursor:pointer;">
+    </label>
+    <button onclick="exportJSON()">💾 Exportar</button>
+    <button onclick="document.getElementById('importFile').click()">📂 Importar</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+</header>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+
+  <!-- ==================== VIEW: JOGADOR (MÚLTIPLOS PERSONAGENS) ==================== -->
+  <div id="playerView" class="main-col">
+
+    <!-- LISTA DE FICHAS DE PERSONAGENS RENDERIZADA DINAMICAMENTE -->
+    <div id="charactersContainer" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+    <!-- BARRA DE ADICIONAR NOVO PERSONAGEM ABAIXO DA FICHA -->
+    <div class="card" style="border-style:dashed;border-color:var(--accent);background:rgba(217,119,6,0.05);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <strong style="color:var(--accent);font-size:14px;">➕ Grupo / Múltiplos Personagens</strong>
+          <div style="font-size:12px;color:var(--text-muted);">Crie ou gere quantos personagens adicionais precisar para jogar em grupo solo ou controlar aliados completos.</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-sm" onclick="addNewCharacterSheet(false)">📝 Criar Nova Ficha em Branco</button>
+          <button class="btn-accent btn-sm" onclick="addNewCharacterSheet(true)">🎲 Gerar Novo Personagem Aleatório</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIÁRIO DE EXPEDIÇÃO COMPARTILHADO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📖 Diário de Expedição do Grupo</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchJournalSub('jNotes', this)">📝 Anotações & Fios</button>
+        <button class="tab-btn" onclick="switchJournalSub('jMonsters', this)">👹 Monstros & XP</button>
+        <button class="tab-btn" onclick="switchJournalSub('jTreasures', this)">💎 Tesouros</button>
+        <button class="tab-btn" onclick="switchJournalSub('jNpcs', this)">🗺️ Locais & NPCs</button>
+      </div>
+
+      <div id="jNotes" class="journal-sub">
+        <label>Anotações da Jornada, Rumores e Fios Narrativos</label>
+        <textarea id="journalNotesText" rows="5" placeholder="Registre pistas, decisões, pactos do Caos, objetivos ativos..." oninput="syncJournal('notes', this.value)"></textarea>
+      </div>
+
+      <div id="jMonsters" class="journal-sub" style="display:none;">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:8px;">
+          <input type="text" id="jmName" placeholder="Criatura enfrentada">
+          <input type="number" id="jmDV" placeholder="DV" min="1" value="1">
+          <input type="text" id="jmStatus" placeholder="Derrotado / Fugiu">
+          <button class="btn-accent btn-sm" onclick="addJournalMonster()">+ Registrar</button>
+        </div>
+        <div id="journalMonstersList"></div>
+      </div>
+
+      <div id="jTreasures" class="journal-sub" style="display:none;">
+        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:6px;margin-bottom:8px;">
+          <input type="text" id="jtName" placeholder="Item ou moedas recuperadas">
+          <input type="number" id="jtVal" placeholder="Valor PO" min="0" value="0">
+          <button class="btn-accent btn-sm" onclick="addJournalTreasure()">+ Registrar</button>
+        </div>
+        <div style="margin-bottom:8px;font-size:12px;">Total Recuperado: <strong id="treasureTotalPO">0 PO</strong> (= <strong id="treasureTotalXP">0 XP</strong> ao retornar seguro)</div>
+        <div id="journalTreasuresList"></div>
+      </div>
+
+      <div id="jNpcs" class="journal-sub" style="display:none;">
+        <label>Assentamentos, Facções, Dungeons e NPCs Encontrados</label>
+        <textarea id="journalNpcsText" rows="5" placeholder="Ex.: Vila Cinza-Barro, Bruxa Vahok, Torre Submersa..." oninput="syncJournal('npcs', this.value)"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== VIEW: NARRADOR & SOLO ==================== -->
+  <div id="narratorView" class="main-col" style="display:none;">
+
+    <!-- ROTINA SOLO AUTOMATIZADA -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧭 Motor Solo & Procedimentos de Expedição</div>
+        <span class="badge">Dia <span id="soloDayCount">1</span> • Turno Dungeon <span id="dungeonTurnCount">0</span></span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Ermos & Hex -->
+        <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+          <strong>🌲 Exploração Hexagonal (1 hex = 10 km)</strong>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+            <div>
+              <label>Terreno Atual</label>
+              <select id="currentTerrain">
+                <option value="Planície">Planície (4 hex/dia | Enc: 1)</option>
+                <option value="Floresta">Floresta (2 hex/dia | Enc: 1-2)</option>
+                <option value="Colina">Colina (2 hex/dia | Enc: 1-2)</option>
+                <option value="Deserto">Deserto (2 hex/dia | Enc: 1-2)</option>
+                <option value="Montanha">Montanha (1 hex/dia | Enc: 1-3)</option>
+                <option value="Pântano">Pântano (1 hex/dia | Enc: 1-3)</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;">
+              <button class="btn-accent btn-sm" onclick="generateNextHex()">🗺️ Gerar Próximo Hex</button>
+              <button class="btn-sm" onclick="runNewDayWilderness()">🌅 Novo Dia nos Ermos (Auto)</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+            <button class="btn-xs" onclick="rollWildernessDiscovery()">🧭 Descoberta (2d6)</button>
+            <button class="btn-xs" onclick="rollRandomEncounter()">👁️ Encontro Aleatório</button>
+            <button class="btn-xs" onclick="rollEncounterProcedure()">⚡ Surpresa/Distância/Reação</button>
+          </div>
+          <div id="wildernessOutput" class="solo-result" style="display:none;"></div>
+        </div>
+
+        <!-- Dungeon & Situação Inicial -->
+        <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+          <strong>🏰 Explorando Dungeons (1 Turno = 10 min)</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+            <button class="btn-accent btn-sm" onclick="generateDungeonArea()">🚪 Gerar Nova Área (2d6)</button>
+            <button class="btn-sm" onclick="advanceDungeonTurn(1)">⏱️ +1 Turno</button>
+            <button class="btn-sm" onclick="resetDungeonTurns()">🔄 Zerar Turnos</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+            A cada <b>3 turnos</b> verifica Encontro (1d6: 1-2). A cada <b>6 turnos</b> checa Recursos.
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="generateInitialHook()">✨ Gerar Situação Inicial</button>
+            <button class="btn-sm" onclick="rollTreasureGenerator('Pertences')">💰 Gerar Pertences</button>
+            <button class="btn-sm" onclick="rollTreasureGenerator('Covil')">👑 Gerar Covil</button>
+            <button class="btn-sm" onclick="rollMagicItem()">🪄 Item Mágico</button>
+          </div>
+          <div id="dungeonOutput" class="solo-result" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Mapa Hexagonal Minimalista -->
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>🗺️ Registro de Hexes Explorados</strong>
+          <button class="btn-xs btn-danger" onclick="clearHexMap()">Limpar Mapa</button>
+        </div>
+        <div id="hexMapGrid" class="hex-grid"></div>
+      </div>
+    </div>
+
+    <!-- BESTIÁRIO COMPLETO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🐉 Criatuário & Criaturas Wyrdoo</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="bestiarySearch" placeholder="Buscar criatura..." style="width:180px;" oninput="renderBestiary()">
+          <select id="bestiaryFilter" style="width:auto;" onchange="renderBestiary()">
+            <option value="all">Todas</option>
+            <option value="normal">Criatuário</option>
+            <option value="wyrdoo">Wyrdoo</option>
+          </select>
+        </div>
+      </div>
+      <div id="bestiaryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;max-height:460px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== JANELA FLUTUANTE: DICE ROLL & COMBATE ==================== -->
+<aside class="floating-dock" id="floatingDock">
+  <div class="dock-header" id="dockDragHandle" title="Arraste para mover">
+    <div class="dock-title">🎲 Dice Roll & Combate</div>
+    <div style="display:flex;gap:4px;">
+      <button class="btn-xs" onclick="resetDockPosition()" title="Restaurar posição">⌖</button>
+      <button class="btn-xs" onclick="toggleDockMinimize()" id="dockMinBtn" title="Minimizar / Expandir">—</button>
+    </div>
+  </div>
+
+  <div class="dock-body" id="dockBody">
+
+    <!-- 1. RECURSOS DA EXPEDIÇÃO -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">🎒 Recursos da Expedição</span>
+        <span class="badge" id="resourceStatusBadge">2 — Normal</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button class="btn-xs" onclick="modResources(-1)">-1</button>
+          <strong id="resourceValDisplay" style="font-size:18px;">2</strong><span style="color:var(--text-muted);font-size:11px;">/6</span>
+          <button class="btn-xs" onclick="modResources(1)">+1</button>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn-accent btn-xs" onclick="checkResources()">🎲 Checar (1d6)</button>
+          <button class="btn-xs" onclick="rollInitialPrep()">Prep. Inicial</button>
+        </div>
+      </div>
+      <div id="resourceWarning" style="display:none;margin-top:5px;font-size:11px;color:#fca5a5;background:rgba(239,68,68,0.15);padding:4px 6px;border-radius:5px;">
+        ⚠️ <b>Sem Recursos (6):</b> -1 em rolagens (dias 1-2), -2 após 2 dias, e SV diária a partir do 3º dia!
+      </div>
+    </div>
+
+    <!-- 2. ROLADOR NATIVO & LOG -->
+    <div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+        <button class="btn-accent btn-xs" onclick="quickRoll('2d6 Normal', 0)">2d6</button>
+        <button class="btn-xs" onclick="rollAdvDis('Mais Fácil (3d6↑)', false)">3d6 Fácil</button>
+        <button class="btn-xs" onclick="rollAdvDis('Mais Difícil (3d6↓)', true)">3d6 Difícil</button>
+        <button class="btn-xs" onclick="quickRoll('1d6', 0, '1d6')">1d6</button>
+        <button class="btn-xs" onclick="rollD66()">d66</button>
+        <button class="btn-xs" onclick="rollFlee()">🏃 Fuga</button>
+        <button class="btn-xs" onclick="clearLog()">Limpar</button>
+      </div>
+      <div class="dice-log" id="diceLog"></div>
+    </div>
+
+    <!-- 3. ABA COMBATE (TURNOS, DISTÂNCIA, MIRAR & MODO SOLO) -->
+    <div class="combat-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <strong style="font-size:12px;color:var(--danger);text-transform:uppercase;">⚔️ Combate</strong>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <label style="display:inline-flex;align-items:center;gap:3px;margin:0;cursor:pointer;font-size:10px;color:var(--text);">
+            <input type="checkbox" id="soloCombatToggle" checked onchange="toggleSoloCombat(this.checked)"> 🤖 Modo Solo
+          </label>
+          <button class="btn-xs" onclick="rollInitiative()">🎲 Init</button>
+        </div>
+      </div>
+
+      <!-- Barra de Turnos -->
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-input);padding:5px 8px;border-radius:7px;border:1px solid var(--border);font-size:11px;">
+        <span>Rodada <strong id="combatRoundDisplay">1</strong> • <strong id="combatSideDisplay" style="color:var(--accent);">Turno Jogadores</strong></span>
+        <button class="btn-xs btn-accent" onclick="nextCombatTurn()">Próx. ⏭️</button>
+      </div>
+
+      <!-- Seletor de Distância Global do Encontro -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span style="font-size:10px;color:var(--text-muted);font-weight:700;">DISTÂNCIA PADRÃO DA CENA:</span>
+          <span id="distanceHint" style="font-size:10px;color:var(--accent);">Curto (Corpo a corpo / Perto)</span>
+        </div>
+        <div class="distance-bar">
+          <button class="dist-btn active" id="distCurto" onclick="setCombatDistance('Curto')">Curto</button>
+          <button class="dist-btn" id="distMedio" onclick="setCombatDistance('Médio')">Médio</button>
+          <button class="dist-btn" id="distLongo" onclick="setCombatDistance('Longo')">Longo</button>
+        </div>
+      </div>
+
+      <!-- Adicionar Monstro na Cena -->
+      <div style="display:flex;gap:4px;">
+        <select id="sceneMonsterSelect" style="font-size:11px;padding:4px;"></select>
+        <button class="btn-accent btn-xs" onclick="addSceneMonster()">+ Cena</button>
+      </div>
+
+      <!-- Alvo Mirado Ativo -->
+      <div id="targetedBanner" style="display:none;font-size:11px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);padding:4px 7px;border-radius:6px;justify-content:space-between;align-items:center;">
+        <span>🎯 Mirando: <strong id="targetedName"></strong> (CA <span id="targetedCA"></span> • <span id="targetedDist"></span>)</span>
+        <button class="btn-xs" onclick="clearTarget()">✕</button>
+      </div>
+
+      <!-- Lista de Monstros na Cena -->
+      <div id="sceneMonstersList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+
+      <!-- Ação em Lote Modo Solo -->
+      <button class="btn-danger btn-xs" id="soloActAllBtn" onclick="soloActAllMonsters()" style="width:100%;justify-content:center;">
+        ⚡ Agir Todos os Monstros (Modo Solo)
+      </button>
+    </div>
+
+    <!-- 4. ORÁCULO VRZZN SIMPLIFICADO (SIM / NÃO + LINK COMPLETO) -->
+    <div class="oracle-simple-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span style="font-size:11px;font-weight:800;color:var(--purple);text-transform:uppercase;">🔮 Oráculo VRZZN (Sim / Não)</span>
+        <a href="https://guicaol.github.io/VrzznDigital/" target="_blank" rel="noopener" class="btn btn-xs" style="text-decoration:none;" title="Abrir Oráculo VRZZN completo em nova aba">↗ Página Completa</a>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <input type="text" id="vrzznQuestionInput" placeholder="Pergunta de Sim ou Não..." style="font-size:11px;padding:4px 6px;">
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+        <button class="btn-xs" onclick="askVrzznOracle('Improvável')" title="2d6 ≥ 9">Improvável</button>
+        <button class="btn-xs btn-accent" onclick="askVrzznOracle('50/50')" title="2d6 ≥ 7">50 / 50</button>
+        <button class="btn-xs" onclick="askVrzznOracle('Provável')" title="2d6 ≥ 5">Provável</button>
+      </div>
+      <div id="vrzznSimpleOutput" class="oracle-ans-box"></div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- MODAL SALA CO-OP -->
+<div class="modal-backdrop" id="coopModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">🌐 Sala Co-op (Sincronização de Mesa)</div>
+      <button class="btn-xs" onclick="closeCoopModal()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+      Crie ou entre em uma mesa pelo mesmo código para compartilhar rolagens, magias enviadas ao chat, combate, alvo mirado, distância e Recursos da Expedição em tempo real.
+    </p>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input type="text" id="coopRoomInput" placeholder="Código da mesa (ex.: MESA-01)">
+      <button class="btn-accent btn-sm" onclick="joinCoopRoom()">Conectar</button>
+      <button class="btn-sm" onclick="createRandomRoom()">Gerar</button>
+      <button class="btn-danger btn-sm" id="leaveCoopBtn" onclick="leaveCoopRoom()" style="display:none;">🚪 Sair da Mesa</button>
+    </div>
+    <div id="coopRoomInfo" style="font-size:12px;background:var(--bg-card);padding:8px;border-radius:7px;border:1px solid var(--border);">
+      Nenhuma mesa conectada.
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CRIAR MAGIA PRÓPRIA -->
+<div class="modal-backdrop" id="customSpellModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">✨ Criar Magia Própria (Regras Classic Roll)</div>
+      <button class="btn-xs" onclick="closeCustomSpellModal()">✕</button>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">
+      Defina <b>Alcance</b>, <b>Faixa Natural de Caos</b> (2-2 até 2-5 conforme o risco) e até <b>3 patamares de Dificuldade</b>.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="grid-2">
+        <div>
+          <label>Nome da Magia</label>
+          <input type="text" id="csName" placeholder="Ex.: Sussurro das Cinzas">
+        </div>
+        <div>
+          <label>Alcance Oficial</label>
+          <select id="csRange">
+            <option value="Pessoal">Pessoal</option>
+            <option value="Toque">Toque</option>
+            <option value="Perto" selected>Perto (Curto)</option>
+            <option value="Longe">Longe (Médio)</option>
+            <option value="Muito longe">Muito longe (Longo)</option>
+            <option value="Linha de visão">Linha de visão</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Faixa de Caos Natural (2d6)</label>
+          <select id="csChaosMax">
+            <option value="2">2–2 (Sutil / Simples)</option>
+            <option value="3" selected>2–3 (Moderada)</option>
+            <option value="4">2–4 (Complexa / Perigosa)</option>
+            <option value="5">2–5 (Profunda / Sombria)</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo de Alvo Principal</label>
+          <select id="csTargetType">
+            <option value="Inimigo">Inimigo (Cena)</option>
+            <option value="Aliado">Aliado / Personagem</option>
+            <option value="Qualquer">Qualquer (Aliado ou Inimigo)</option>
+            <option value="Área/Objeto">Área / Objeto / Pessoal</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label>Descrição Geral do Efeito</label>
+        <textarea id="csDesc" rows="2" placeholder="Descreva o que a magia manifesta na ficção..."></textarea>
+      </div>
+
+      <div style="background:var(--bg-card);padding:8px;border-radius:7px;border:1px solid var(--border);">
+        <strong style="font-size:11px;color:var(--accent);">Patamares de Dificuldade (2d6 + Mental + Nível)</strong>
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label>Patamar 1 — Dificuldade</label>
+            <input type="number" id="csD1" value="6" min="4" max="18">
+          </div>
+          <div>
+            <label>Patamar 1 — Efeito / Duração</label>
+            <input type="text" id="csE1" placeholder="Ex.: 1d6 rodadas / efeito menor">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label>Patamar 2 — Dificuldade</label>
+            <input type="number" id="csD2" value="8" min="4" max="18">
+          </div>
+          <div>
+            <label>Patamar 2 — Efeito / Duração</label>
+            <input type="text" id="csE2" placeholder="Ex.: 10 min / efeito ampliado">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <div>
+            <label>Patamar 3 — Dificuldade (Opcional)</label>
+            <input type="number" id="csD3" value="10" min="4" max="18">
+          </div>
+          <div>
+            <label>Patamar 3 — Efeito / Duração</label>
+            <input type="text" id="csE3" placeholder="Ex.: 1 hora / efeito máximo">
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px;">
+        <button class="btn-sm" onclick="closeCustomSpellModal()">Cancelar</button>
+        <button class="btn-accent btn-sm" onclick="saveCustomSpell()">✨ Salvar & Aprender Magia</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== SANITIZAÇÃO & HELPERS ==================== */
+function escapeAttr(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/* ==================== DADOS DO CLASSIC ROLL ==================== */
+const SKILLS_DATA = [
+  { name: "Especialização em Arma", desc: "+1 nas rolagens de ataque (e manobras) com a arma escolhida. Aprimorada: +2." },
+  { name: "Arrombamento", desc: "+1 para abrir fechaduras, desarmar armadilhas mecânicas e manipular dispositivos. Aprimorada: +2." },
+  { name: "Alquimia", desc: "Coleta ingredientes e cria preparados alquímicos. Aprimorada: +2 nas rolagens de Alquimia." },
+  { name: "Conjuração Caótica", desc: "Aprende 1 magia aleatória; conjura normalmente, mas sempre provoca Contato com o Caos. Aprimorada: +1 magia aleatória." },
+  { name: "Sensitivo", desc: "Percebe presença sobrenatural/mágica; +1 para perceber/interpretar fenômenos. Aprimorada: +2." },
+  { name: "Medicina", desc: "+1 para diagnosticar/tratar ferimentos e doenças; estabiliza e cuida com materiais. Aprimorada: +2." },
+  { name: "Idiomas", desc: "+1 idioma adicional e +1 para decifrar escritas e símbolos. Aprimorada: +1 idioma e +2." },
+  { name: "Furtividade", desc: "+1 para mover-se em silêncio, esconder-se e evitar rastros. Aprimorada: +2." },
+  { name: "Preparo", desc: "1x por expedição, declara ter trazido um equipamento comum razoável. Aprimorada: 2x por expedição." },
+  { name: "Ofício", desc: "+1 em rolagens do ofício escolhido (ferreiro, carpinteiro, cozinheiro etc.) e repara/fabrica itens. Aprimorada: +2." },
+  { name: "Batedor", desc: "+1 em sobrevivência, rastros, clima e orientação; perguntas extras ao Oráculo nos ermos. Aprimorada: +2." }
+];
+
+const BASE_SPELLS_DATA = [
+  { d66: 11, name: "Animar Corda", chaos: [2,2], range: "Perto", targetType: "Área/Objeto", diffs: [{d:6, e:"1d6 rodadas"},{d:8, e:"10 min"},{d:10, e:"1 hora"}], desc: "Dá vida a uma corda/corrente para enrolar, puxar ou prender." },
+  { d66: 12, name: "Boca Mágica", chaos: [2,3], range: "Toque", targetType: "Área/Objeto", diffs: [{d:8, e:"1x em 1 dia"},{d:10, e:"30 dias"},{d:12, e:"Permanente"}], desc: "Encanta objeto para falar mensagem quando condição ocorrer." },
+  { d66: 13, name: "Brânquias", chaos: [2,3], range: "Toque", targetType: "Aliado", diffs: [{d:5, e:"1d6 rodadas"},{d:7, e:"1 hora"},{d:10, e:"1 dia"}], desc: "Alvo respira normalmente debaixo d'água e em terra." },
+  { d66: 14, name: "Compreender Idiomas", chaos: [2,5], range: "Pessoal", targetType: "Área/Objeto", diffs: [{d:5, e:"1 idioma (1d6 rod)"},{d:7, e:"Qualquer (1h)"},{d:10, e:"Fala/escreve (1d)"}], desc: "Compreende ideias e intenções de idiomas desconhecidos." },
+  { d66: 15, name: "Detectar Magia", chaos: [2,2], range: "Pessoal", targetType: "Área/Objeto", diffs: [{d:5, e:"Presença (1d6 rod)"},{d:7, e:"Localização"},{d:10, e:"Natureza mágica"}], desc: "Enxerga distorções e encantamentos ao redor." },
+  { d66: 16, name: "Detectar Venenos", chaos: [2,2], range: "Perto", targetType: "Qualquer", diffs: [{d:5, e:"1 alvo"},{d:7, e:"Pequena área"},{d:10, e:"Grande área + origem"}], desc: "Percebe presença de venenos em criaturas, comida ou área." },
+  { d66: 21, name: "Disco Flutuante", chaos: [2,2], range: "Pessoal", targetType: "Área/Objeto", diffs: [{d:5, e:"1x carga (1d6 rod)"},{d:7, e:"2x carga (1h)"},{d:10, e:"3x carga (1 dia)"}], desc: "Disco sobrenatural de 1m que acompanha o conjurador." },
+  { d66: 22, name: "Dissolver", chaos: [2,3], range: "Toque", targetType: "Área/Objeto", diffs: [{d:6, e:"Pequena qtd (1d6 rod)"},{d:8, e:"Abrir porta/corrente (10m)"},{d:10, e:"Grande qtd (1h)"}], desc: "Dissolve temporariamente substância não mágica." },
+  { d66: 23, name: "Encolher", chaos: [2,4], range: "Longe", targetType: "Qualquer", diffs: [{d:8, e:"1/2 tamanho (1d6 rod)"},{d:10, e:"1/4 tamanho (10m)"},{d:12, e:"1/10 tamanho (1h)"}], desc: "Reduz temporariamente o tamanho de criatura ou objeto." },
+  { d66: 24, name: "Escudo Mágico", chaos: [2,3], range: "Perto", targetType: "Aliado", diffs: [{d:6, e:"+1 CA (1d6 rod)"},{d:8, e:"+2 CA (1d6+2 rod)"},{d:10, e:"+3 CA (1d6+4 rod)"}], desc: "Envolve alvo em escudo de energia defensiva." },
+  { d66: 25, name: "Escuridão", chaos: [2,3], range: "Muito longe", targetType: "Área/Objeto", diffs: [{d:5, e:"Pequena área (1d6 rod)"},{d:7, e:"Grande área (1h)"},{d:10, e:"Grande área (1 dia)"}], desc: "Escuridão sobrenatural que bloqueia luz comum." },
+  { d66: 26, name: "Forma Gasosa", chaos: [2,5], range: "Toque", targetType: "Aliado", diffs: [{d:8, e:"1d6 rodadas"},{d:10, e:"10 min"},{d:12, e:"1 hora"}], desc: "Transforma alvo voluntário em névoa capaz de atravessar frestas." },
+  { d66: 31, name: "Invisibilidade", chaos: [2,4], range: "Toque", targetType: "Aliado", diffs: [{d:8, e:"1 alvo (1d6 rod)"},{d:10, e:"1 alvo (1h)"},{d:12, e:"Pequeno grupo (1 dia)"}], desc: "Torna invisível à visão; termina ao atacar." },
+  { d66: 32, name: "Irrupção", chaos: [2,4], range: "Muito longe", targetType: "Inimigo", diffs: [{d:8, e:"2d6 dano + manifestação"},{d:10, e:"3d6 dano + 1 benefício"},{d:12, e:"4d6 dano + 2 benefícios"}], desc: "Força destrutiva (Flamejante, Tempestuosa, Glacial, Corrosiva, Esmagadora ou Torrencial)." },
+  { d66: 33, name: "Ler Pensamentos", chaos: [2,5], range: "Perto", targetType: "Qualquer", diffs: [{d:8, e:"Pensamento atual (1d6 rod)"},{d:10, e:"Direcionar assunto (10m)"},{d:12, e:"Qualquer lembrança (1h)"}], desc: "Percebe pensamentos de criatura consciente." },
+  { d66: 34, name: "Levitação", chaos: [2,2], range: "Longe", targetType: "Qualquer", diffs: [{d:8, e:"1/2 humano (1d6 rod)"},{d:10, e:"Humano (10m)"},{d:12, e:"2x humano (1h)"}], desc: "Flutua alvo verticalmente no ar." },
+  { d66: 35, name: "Localizar Objeto", chaos: [2,2], range: "Muito longe", targetType: "Área/Objeto", diffs: [{d:5, e:"1d6 rodadas"},{d:7, e:"1 hora"},{d:10, e:"1 dia"}], desc: "Indica direção aproximada de objeto conhecido." },
+  { d66: 36, name: "Luz", chaos: [2,2], range: "Perto", targetType: "Qualquer", diffs: [{d:5, e:"Objeto/pequena (1d6 rod)"},{d:7, e:"Grupo (1h)"},{d:10, e:"Grupo (1 dia)"}], desc: "Luz sobrenatural de cor livre, pode apagar/reacender." },
+  { d66: 41, name: "Mãos Espectrais", chaos: [2,4], range: "Linha de visão", targetType: "Área/Objeto", diffs: [{d:8, e:"Tarefas simples (1 rod)"},{d:10, e:"Precisão (1d6 rod)"},{d:12, e:"Extensão total (2d6 rod)"}], desc: "Manifesta mãos sobrenaturais à distância." },
+  { d66: 42, name: "Muralha", chaos: [2,4], range: "Longe", targetType: "Área/Objeto", diffs: [{d:8, e:"Bloqueia passagem"},{d:10, e:"Maior + 1 benefício"},{d:12, e:"Monumental + 2 benefícios"}], desc: "Ergue barreira com materiais locais (teste Físico vs Dif para romper)." },
+  { d66: 43, name: "Névoa", chaos: [2,2], range: "Muito longe", targetType: "Área/Objeto", diffs: [{d:6, e:"Pequena área (1d6 rod)"},{d:8, e:"Grande área (10m)"},{d:10, e:"Grande área (1h)"}], desc: "Névoa espessa que bloqueia visão." },
+  { d66: 44, name: "Olho Espectral", chaos: [2,4], range: "Pessoal", targetType: "Área/Objeto", diffs: [{d:8, e:"1 olho (1 rod)"},{d:10, e:"1 olho + visão dupla (1d6 rod)"},{d:12, e:"2 olhos + audição (2d6 rod)"}], desc: "Olho flutuante que explora à distância." },
+  { d66: 45, name: "Passagem", chaos: [2,4], range: "Toque", targetType: "Área/Objeto", diffs: [{d:8, e:"1 humano (1 rod)"},{d:10, e:"Grupo/Grande (1d6 rod)"},{d:12, e:"Obstáculo enorme (2d6 rod)"}], desc: "Abre passagem temporária através de obstáculo físico." },
+  { d66: 46, name: "Pavor", chaos: [2,5], range: "Longe", targetType: "Inimigo", diffs: [{d:8, e:"Até 2 DV"},{d:10, e:"Até 4 DV"},{d:12, e:"Até 8 DV"}], desc: "Visão aterrorizante; alvos fazem teste de Moral imediatamente." },
+  { d66: 51, name: "Pés Grudentos", chaos: [2,2], range: "Toque", targetType: "Aliado", diffs: [{d:6, e:"1d6 rodadas"},{d:8, e:"10 min"},{d:10, e:"1 hora"}], desc: "Permite caminhar por paredes e tetos." },
+  { d66: 52, name: "Petrificar", chaos: [2,5], range: "Longe", targetType: "Inimigo", diffs: [{d:8, e:"Enrijecido: 1/2 mov (1d6 rod)"},{d:10, e:"Imóvel (1d6+2 rod)"},{d:12, e:"Pedra total (1d6+4 rod)"}], desc: "Transforma alvo em pedra (SV resiste)." },
+  { d66: 53, name: "Prisão", chaos: [2,4], range: "Longe", targetType: "Inimigo", diffs: [{d:8, e:"1 alvo (1d6 rod)"},{d:10, e:"2d6 rod + 1 benefício"},{d:12, e:"3d6 rod + 2 benefícios"}], desc: "Imobiliza alvo em jaula/correntes/cristais sobrenaturais." },
+  { d66: 54, name: "Queda Suave", chaos: [2,3], range: "Longe", targetType: "Aliado", diffs: [{d:5, e:"1 humano"},{d:7, e:"Alvo grande"},{d:10, e:"Enorme ou grupo"}], desc: "Desacelera queda evitando todo dano." },
+  { d66: 55, name: "Reflexos", chaos: [2,4], range: "Pessoal", targetType: "Aliado", diffs: [{d:8, e:"1d3 reflexos (1d6 rod)"},{d:10, e:"1d6 reflexos (10m)"},{d:12, e:"1d6+3 reflexos (1h)"}], desc: "Cópias ilusórias absorvem 1 ataque cada." },
+  { d66: 56, name: "Remover Maldição", chaos: [2,5], range: "Toque", targetType: "Qualquer", diffs: [{d:10, e:"Maldição Menor (Caos 2-5)"},{d:12, e:"Maldição Maior (Caos 2-6)"},{d:16, e:"Maldição Sinistra (Caos 2-7)"}], desc: "Rompe maldição que aflige criatura, objeto ou local." },
+  { d66: 61, name: "Restaurar", chaos: [2,4], range: "Toque", targetType: "Aliado", diffs: [{d:8, e:"2d6 PV ou 1 condição"},{d:10, e:"3d6 PV + 1 benefício"},{d:12, e:"4d6 PV + 2 benefícios"}], desc: "Cura ferimentos, venenos, fraturas ou doenças." },
+  { d66: 62, name: "Salto", chaos: [2,3], range: "Perto", targetType: "Aliado", diffs: [{d:6, e:"Supera casa (1d6 rod)"},{d:8, e:"Supera torre (1d6+2 rod)"},{d:10, e:"Supera muralha (1d6+4 rod)"}], desc: "Saltos extraordinários sem dano de queda." },
+  { d66: 63, name: "Silêncio", chaos: [2,4], range: "Muito longe", targetType: "Área/Objeto", diffs: [{d:7, e:"Pequena área (1d6 rod)"},{d:10, e:"Grande área (10m)"},{d:12, e:"Grande 1h ou Área Móvel"}], desc: "Consome todo som na área." },
+  { d66: 64, name: "Sono", chaos: [2,4], range: "Longe", targetType: "Inimigo", diffs: [{d:8, e:"Até 2 DV (1d6 rod)"},{d:10, e:"Até 4 DV (10m)"},{d:12, e:"Até 8 DV (1h)"},{d:14, e:"Até 12 DV (1h)"}], desc: "Mergulha alvos em sono profundo." },
+  { d66: 65, name: "Teia", chaos: [2,4], range: "Muito longe", targetType: "Inimigo", diffs: [{d:6, e:"Pequena (1d6 rod)"},{d:8, e:"Grande (10m)"},{d:10, e:"Grande (1h)"}], desc: "Fios pegajosos imobilizam (SV no fim do turno ou cortar)." },
+  { d66: 66, name: "Ventriloquismo", chaos: [2,2], range: "Muito longe", targetType: "Área/Objeto", diffs: [{d:5, e:"1d6 rodadas"},{d:7, e:"1 hora + volume/direção"},{d:10, e:"1 dia + voz móvel"}], desc: "Projeta voz para outro ponto." },
+  { d66: 0, name: "Falar com os Mortos [Proibida]", chaos: [2,5], range: "Toque", targetType: "Qualquer", diffs: [{d:10, e:"1d6 rodadas"},{d:12, e:"10 min + lembranças"},{d:14, e:"1 hora + conversa completa"}], desc: "Desperta ecos da consciência de criatura morta." },
+  { d66: 0, name: "Possessão [Proibida]", chaos: [2,5], range: "Longe", targetType: "Inimigo", diffs: [{d:10, e:"1 rodada"},{d:12, e:"1d6 rod (Muito longe)"},{d:14, e:"2d6 rod (Linha de visão)"}], desc: "Assume controle do corpo de um alvo enquanto seu corpo fica indefeso." }
+];
+
+const CHAOS_TABLE = [
+  { min: 2, max: 2, title: "2 — O Caos Reivindica o Conjurador", text: "Seu corpo se desfaz ou é arrancado da realidade. Pergunte ao Oráculo: você morreu? Se não, foi lançado a outro plano, lugar ou momento." },
+  { min: 3, max: 4, title: "3–4 — A Magia Devora Sua Carne", text: "Sofra 1d6 + nível de dano. A magia falha. Se chegar a 0 PV, uma parte do corpo é deformada ou perdida." },
+  { min: 5, max: 6, title: "5–6 — A Conjuração Nasce Deformada", text: "Escolha aleatoriamente outro alvo/ponto no alcance (ou sofre 1d6 de dano se não houver)." },
+  { min: 7, max: 8, title: "7–8 — Algo Atravessa Junto", text: "Magia funciona, mas role 1d6: (1) Sombra sem dono segue você; (2) Voz sussurra seu nome nos descansos; (3) Olho surge em parede/corpo; (4) Cinzas/ossos caem; (5) Criatura sobrenatural detecta você; (6) Marca impossível no corpo." },
+  { min: 9, max: 10, title: "9–10 — A Magia Cobra Movimento", text: "Magia funciona, mas você é lançado ao chão, perde a próxima ação e derruba o que segura." },
+  { min: 11, max: 11, title: "11 — A Magia Apodrece Antes de Nascer", text: "Magia falha e não pode ser conjurada novamente até completar um descanso." },
+  { min: 12, max: 12, title: "12 — O Caos Permanece em Silêncio", text: "Nada acontece. A magia apenas falha." },
+  { min: 13, max: 14, title: "13–14 — O Caos Completa o Gesto", text: "Magia é bem-sucedida mesmo se falhou! Se já acertou, role os dados variáveis 2x e use o melhor." },
+  { min: 15, max: 16, title: "15–16 — A Realidade se Estica", text: "Escolha: dobrar duração, alcance ou área; afetar +1 alvo; ou rolar dados do efeito 2x e pegar o melhor." },
+  { min: 17, max: 18, title: "17–18 — A Magia Deixa um Eco", text: "No início da próxima rodada, a magia acontece novamente sem provocar Caos." },
+  { min: 19, max: 19, title: "19 — O Caos Obedece", text: "Magia ignora uma limitação normal e você recupera 1d6 + nível PV." },
+  { min: 20, max: 99, title: "20+ — A Realidade se Ajoelha", text: "Forma máxima da magia! Escolha também: aprender nova magia, curar todos os PV, remover alteração do Caos ou receber resposta verdadeira." }
+];
+
+const BESTIARY = [
+  { name: "Águia Gigante", type: "normal", dv: 3, ca: 7, sv: 9, moral: 7, atkBonus: 0, attacks: ["2 Garras (1d6 cada)"], special: "Mergulho: 2d6 por garra ao mergulhar do alto." },
+  { name: "Aranha Gigante", type: "normal", dv: 2, ca: 7, sv: 9, moral: 7, atkBonus: 0, attacks: ["Mordida (1d6)"], special: "Veneno: SV ou paralisia por 2d6 horas." },
+  { name: "Banshee", type: "normal", dv: 3, ca: 9, sv: 7, moral: 12, atkBonus: 0, attacks: ["Toque (1d6)"], special: "Incorpórea. Lamento (1x/enc): SV ou cai a 0 PV inconsciente (sucesso: Amedrontado)." },
+  { name: "Basilisco", type: "normal", dv: 6, ca: 8, sv: 6, moral: 9, atkBonus: 0, attacks: ["Mordida (2d6)"], special: "Olhar Petrificante: SV ou vira pedra. Desviar olhar dá -2 ataque." },
+  { name: "Bruxa", type: "normal", dv: 3, ca: 6, sv: 7, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)", "Feitiço (+3 conjuração)"], special: "Conhece 1d6+2 magias (+3 conjuração e Caos)." },
+  { name: "Cabeça Voadora", type: "normal", dv: 2, ca: 7, sv: 8, moral: 10, atkBonus: 0, attacks: ["Mordida (1d6)"], special: "Grito Aterrorizante no início: SV ou -1 ataque por 1d6 rodadas." },
+  { name: "Calytaur", type: "normal", dv: 4, ca: 7, sv: 7, moral: 9, atkBonus: 0, attacks: ["Chifres (2d6)"], special: "Carga Brutal: +1 ataque e derruba o alvo." },
+  { name: "Carniçal (Ghoul)", type: "normal", dv: 2, ca: 6, sv: 9, moral: 9, atkBonus: 0, attacks: ["2 Garras (1d3) e Mordida (1d3)"], special: "Paralisia: dano de garra exige SV ou paralisa 2d6 rodadas." },
+  { name: "Catoblepas", type: "normal", dv: 4, ca: 7, sv: 7, moral: 7, atkBonus: 0, attacks: ["Chifres (1d6)"], special: "Olhar Mortal: SV ou cai imediatamente a 0 PV." },
+  { name: "Cavaleiro Sem Cabeça", type: "normal", dv: 5, ca: 9, sv: 6, moral: 12, atkBonus: 0, attacks: ["Espada (2d6)"], special: "Investida: 3d6 dano. Retorna toda noite até recuperar a cabeça." },
+  { name: "Centauro", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Lança (1d6) e Cascos (1d6)", "Arco (1d6)"], special: "Arqueiro e guerreiro veloz." },
+  { name: "Ceifador", type: "normal", dv: 4, ca: 9, sv: 6, moral: 12, atkBonus: 0, attacks: ["Foice (1d6 / 2d6 ≤50% PV)"], special: "Em alvo com 1 PV: SV ou morre imediatamente (sucesso: 0 PV)." },
+  { name: "Centopeia Gigante", type: "normal", dv: 1, ca: 7, sv: 10, moral: 7, atkBonus: 0, attacks: ["Mordida (1d3)"], special: "Veneno: SV ou +1d6 dano." },
+  { name: "Ciclope", type: "normal", dv: 5, ca: 7, sv: 7, moral: 10, atkBonus: 0, attacks: ["Clava Gigante (2d6)", "Arremesso Pedra (2d6)"], special: "Arremessa grandes pedras à distância." },
+  { name: "Cobra Gigante", type: "normal", dv: 2, ca: 6, sv: 9, moral: 7, atkBonus: 0, attacks: ["Mordida (1d6)"], special: "Veneno contínuo: SV ou 1d6/rodada até passar na SV." },
+  { name: "Cocatrice", type: "normal", dv: 2, ca: 7, sv: 9, moral: 7, atkBonus: 0, attacks: ["Bicada (1d6)"], special: "Petrificação: SV (falha: pedra total; sucesso: membro atingido)." },
+  { name: "Colosso de Pedra", type: "normal", dv: 6, ca: 9, sv: 6, moral: 12, atkBonus: 0, attacks: ["Punho (2d6)"], special: "Corpo de Pedra: armas comuns causam metade do dano." },
+  { name: "Coruja Gigante", type: "normal", dv: 3, ca: 7, sv: 9, moral: 7, atkBonus: 0, attacks: ["2 Garras (1d6 cada)"], special: "Voo Silencioso: alvo não age antes do 1º ataque." },
+  { name: "Crocodilo", type: "normal", dv: 3, ca: 8, sv: 9, moral: 8, atkBonus: 0, attacks: ["Mordida (2d6)"], special: "Agarra na mordida (SV ou 1d6/rodada preso)." },
+  { name: "Dragão", type: "normal", dv: 8, ca: 12, sv: 5, moral: 12, atkBonus: 0, attacks: ["Mordida (2d6) e 2 Garras (1d6)", "Baforada (4d6 área)"], special: "1d6=6 prepara Baforada (4d6 + efeito Floresta/Deserto/Montanha)." },
+  { name: "Enxame de Corvos", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Enxame (1d6)"], special: "Alvo ferido sofre -1 nas rolagens até próximo turno." },
+  { name: "Escorpião Gigante", type: "normal", dv: 3, ca: 8, sv: 8, moral: 8, atkBonus: 0, attacks: ["2 Pinças (1d6)", "Ferrão (1d6 + Veneno)"], special: "Ferrão: SV ou +2d6 dano imediato." },
+  { name: "Espantalho", type: "normal", dv: 3, ca: 6, sv: 8, moral: 12, atkBonus: 0, attacks: ["Garras (1d6)"], special: "Move-se quando não observado; vê-lo em nova posição exige SV ou Amedrontado." },
+  { name: "Espectro", type: "normal", dv: 3, ca: 7, sv: 8, moral: 12, atkBonus: 0, attacks: ["Toque (1d6)"], special: "Etéreo (só magia/encantado). Drenagem: SV ou perde 1 nível e 1d6 PV." },
+  { name: "Esqueleto", type: "normal", dv: 1, ca: 7, sv: 10, moral: 12, atkBonus: 1, attacks: ["Espada Enferrujada (1d6)", "Arco Curto (1d6)"], special: "Imune a veneno, doença e medo." },
+  { name: "Fantasma", type: "normal", dv: 2, ca: 7, sv: 9, moral: 10, atkBonus: 0, attacks: ["Toque (1d6)"], special: "Alterna forma etérea/física. Avistar exige SV ou -1 rolagens." },
+  { name: "Fogo Fátuo", type: "normal", dv: 2, ca: 9, sv: 7, moral: 10, atkBonus: 0, attacks: ["Toque (1d6)"], special: "Resistência à Magia +1. Atrai viajantes (1d6)." },
+  { name: "Gárgula", type: "normal", dv: 4, ca: 9, sv: 7, moral: 11, atkBonus: 1, attacks: ["2 Garras, Mordida e Chifrada (1d6 cada)"], special: "Só ferida por magia/armas mágicas; imune a Sono/Possessão." },
+  { name: "Gênio", type: "normal", dv: 5, ca: 7, sv: 6, moral: 9, atkBonus: 0, attacks: ["Golpe (2d6)"], special: "Resistência à Magia +2. Corpo de Vento." },
+  { name: "Gigante", type: "normal", dv: 6, ca: 7, sv: 5, moral: 10, atkBonus: 2, attacks: ["Clava Gigante (3d6)", "Arremesso Rocha (3d6)"], special: "Arremessa pedras do tamanho de carroças." },
+  { name: "Gnoll", type: "normal", dv: 1, ca: 7, sv: 10, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)"], special: "DV 1+1. Caçador em bando." },
+  { name: "Goblin", type: "normal", dv: 1, ca: 6, sv: 10, moral: 7, atkBonus: 0, attacks: ["Arma (1d6)"], special: "DV 1-1. Luz do Sol: -1 em todas as rolagens." },
+  { name: "Grifo", type: "normal", dv: 4, ca: 8, sv: 7, moral: 9, atkBonus: 0, attacks: ["2 Garras (1d6) e Mordida (2d6)"], special: "Mergulho: +1 ataque e Mordida causa +1d6." },
+  { name: "Harpia", type: "normal", dv: 3, ca: 7, sv: 8, moral: 7, atkBonus: 0, attacks: ["Garras (1d3) e Tacape (1d6)"], special: "Canção Hipnótica: SV ou caminha indefeso até ela." },
+  { name: "Hidra", type: "normal", dv: 5, ca: 7, sv: 6, moral: 10, atkBonus: 0, attacks: ["3 Mordidas (1d6 cada)"], special: "Decepar cabeça (-2 atq, ≥5 dano) faz nascer 2 novas." },
+  { name: "Hobgoblin", type: "normal", dv: 1, ca: 8, sv: 10, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)"], special: "DV 1+1. +1 Moral em formação." },
+  { name: "Homem Cabra", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)", "Chifres Investida (2d6)"], special: "Investida com chifres causa 2d6." },
+  { name: "Homem Cervo", type: "normal", dv: 2, ca: 8, sv: 8, moral: 7, atkBonus: 0, attacks: ["Chifres (1d6)"], special: "Passo Selvagem sem penalidade." },
+  { name: "Homem Cobra", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)", "Mordida (1d6 + Veneno)"], special: "Mordida: SV ou +1d6 dano." },
+  { name: "Homem Escorpião", type: "normal", dv: 3, ca: 8, sv: 8, moral: 9, atkBonus: 0, attacks: ["2 Garras (1d6) e Ferrão (1d6)"], special: "Ferrão: SV ou Envenenado (1d6/rodada)." },
+  { name: "Homem Lagarto", type: "normal", dv: 2, ca: 8, sv: 9, moral: 9, atkBonus: 0, attacks: ["Arma (1d6)", "Mordida (1d6)"], special: "Anfíbio." },
+  { name: "Homem Sapo", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Lança (1d6)", "Zarabatana (1d3)"], special: "Salto Anfíbio. Zarabatana: SV ou -1 próxima rolagem." },
+  { name: "Humano (Bandido/Mercenário)", type: "normal", dv: 1, ca: 7, sv: 10, moral: 7, atkBonus: 0, attacks: ["Arma (1d6)"], special: "Mercenário: DV+1, CA+2, Moral+2. Ladrão: +1d6 furtivo." },
+  { name: "Javali", type: "normal", dv: 2, ca: 7, sv: 9, moral: 9, atkBonus: 0, attacks: ["Presas (1d6)"], special: "Investida: SV ou derrubado." },
+  { name: "Lobisomem", type: "normal", dv: 3, ca: 8, sv: 8, moral: 10, atkBonus: 0, attacks: ["Garras (1d6) e Mordida (1d6)"], special: "Armas comuns 1/2 dano (prata/magia normal). Mordida: SV ou Licantropia." },
+  { name: "Lobo", type: "normal", dv: 1, ca: 6, sv: 10, moral: 6, atkBonus: 1, attacks: ["Mordida (1d6)"], special: "Caça em matilha." },
+  { name: "Lobo Gigante", type: "normal", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Mordida (2d6)"], special: "Derrubar: SV ou cai no chão." },
+  { name: "Medusa", type: "normal", dv: 4, ca: 7, sv: 8, moral: 8, atkBonus: 0, attacks: ["Mordida Serpentes (1d6)"], special: "Olhar Petrificante (SV ou pedra). Veneno: SV ou morre em 1d6 rodadas." },
+  { name: "Múmia", type: "normal", dv: 3, ca: 10, sv: 8, moral: 12, atkBonus: 0, attacks: ["Toque (2d6)"], special: "Maldição: SV ou -1 em todas as jogadas." },
+  { name: "Naga", type: "normal", dv: 4, ca: 8, sv: 7, moral: 9, atkBonus: 0, attacks: ["Mordida (1d6)"], special: "RM +1. Veneno: SV ou +1d6 dano." },
+  { name: "Ogro", type: "normal", dv: 3, ca: 7, sv: 8, moral: 10, atkBonus: 0, attacks: ["Clava Gigante (2d6)"], special: "Força brutal." },
+  { name: "Orc", type: "normal", dv: 1, ca: 7, sv: 10, moral: 8, atkBonus: 0, attacks: ["Arma (1d6)"], special: "Sensibilidade à Luz: -1 ataque e -1 Moral sob sol." },
+  { name: "Possessor", type: "normal", dv: 3, ca: 8, sv: 7, moral: 10, atkBonus: 0, attacks: ["Toque (1d3)", "Possessão (SV)"], special: "Etéreo. Possui corpo em distância Perto se falhar SV." },
+  { name: "Rato Gigante", type: "normal", dv: 1, ca: 6, sv: 10, moral: 7, atkBonus: 0, attacks: ["Mordida (1d6)"], special: "Doença: SV ou -1 em todas rolagens após 1d6 dias." },
+  { name: "Salamandra", type: "normal", dv: 4, ca: 8, sv: 7, moral: 9, atkBonus: 0, attacks: ["Mordida (1d6) e Cauda (1d6)"], special: "Imune a fogo; corpo a corpo contra ela causa 1d3 calor." },
+  { name: "Sátiro", type: "normal", dv: 2, ca: 7, sv: 9, moral: 7, atkBonus: 0, attacks: ["Arma ou Chifres (1d6)"], special: "Música Encantadora: SV ou encantado." },
+  { name: "Troll", type: "normal", dv: 4, ca: 7, sv: 6, moral: 10, atkBonus: 1, attacks: ["2 Garras e Mordida (2d6 cada)"], special: "Regenera 3 PV/rodada (exceto fogo/ácido)." },
+  { name: "Vampiro", type: "normal", dv: 5, ca: 8, sv: 6, moral: 11, atkBonus: 0, attacks: ["2 Garras (1d6)", "Mordida (1d6 + dreno)"], special: "Regenera 2 PV/rodada; sol causa 1d6/rodada." },
+  { name: "Wendigo", type: "normal", dv: 4, ca: 8, sv: 7, moral: 10, atkBonus: 0, attacks: ["2 Garras (1d6) e Mordida (1d6)"], special: "Recupera 1d6 PV ao derrubar alvo com Mordida." },
+  { name: "Wyrm", type: "normal", dv: 4, ca: 8, sv: 7, moral: 9, atkBonus: 0, attacks: ["Mordida (2d6)"], special: "12 natural prende alvo (1d6/turno; teste Difícil Físico)." },
+  { name: "Wyvern", type: "normal", dv: 5, ca: 8, sv: 7, moral: 9, atkBonus: 0, attacks: ["Mordida (1d6) e Ferrão (1d6)"], special: "Ferrão: SV ou Envenenado (1d6/rodada)." },
+  { name: "Zumbi", type: "normal", dv: 1, ca: 6, sv: 9, moral: 12, atkBonus: 0, attacks: ["Pancada (1d6)"], special: "DV 1+2. Nunca testa Moral." },
+  /* WYRDOO */
+  { name: "Babuínos do Fogo", type: "wyrdoo", dv: 2, ca: 7, sv: 8, moral: 8, atkBonus: 0, attacks: ["Cajado (1d6)", "Chicote de Fogo (1d6)", "Bola de Fogo (2d6)"], special: "Magias de fogo sem rolar Caos." },
+  { name: "Cão Negro", type: "wyrdoo", dv: 2, ca: 7, sv: 9, moral: 8, atkBonus: 0, attacks: ["Mordida (1d6)", "Baforada Azul (2d6)"], special: "Fareja invisíveis; baforada recarrega em 1d6 rodadas." },
+  { name: "Caveira Selvagem", type: "wyrdoo", dv: 4, ca: 7, sv: 7, moral: 11, atkBonus: 0, attacks: ["Tacape (2d6)"], special: "12 natural arremessa alvo para longe e derruba." },
+  { name: "Demônio do Tapete de Prata", type: "wyrdoo", dv: 2, ca: 8, sv: 8, moral: 7, atkBonus: 0, attacks: ["3 Estrelas Cadentes (1 dano cada)"], special: "Oferece Tapete Voador em troca de Pacto (1d6)." },
+  { name: "Formiga Gigante Azul Neon", type: "wyrdoo", dv: 4, ca: 7, sv: 8, moral: 9, atkBonus: 0, attacks: ["Mandíbulas (1d6)", "Jato de Ácido (2d6)"], special: "1d6: 1-2 dispara Jato de Ácido (2d6). Emite luz neon." },
+  { name: "Jamut", type: "wyrdoo", dv: 3, ca: 7, sv: 9, moral: 10, atkBonus: 0, attacks: ["Punhos Braceletes (2d6)", "Arremesso Rocha (2d6)"], special: "Gigante com braceletes de ferro espinhosos." },
+  { name: "Múmia Alienígena", type: "wyrdoo", dv: 4, ca: 7, sv: 6, moral: 12, atkBonus: 0, attacks: ["Toque (1d6)"], special: "Núcleo Gravitacional: SV ou puxado para perto." },
+  { name: "Mantos Negros", type: "wyrdoo", dv: 2, ca: 7, sv: 8, moral: 12, atkBonus: 0, attacks: ["2 Garras (1d6 cada)"], special: "Toque Paralisante: SV ou paralisa 1d6 rodadas." },
+  { name: "Ninho Ambulante", type: "wyrdoo", dv: 2, ca: 8, sv: 8, moral: 5, atkBonus: 0, attacks: ["Coice (1d6)"], special: "Foge em alta velocidade; carrega 1d3 ovos raros." },
+  { name: "Robô Sanfonado", type: "wyrdoo", dv: 4, ca: 9, sv: 7, moral: 12, atkBonus: 0, attacks: ["2 Garras (1d6 cada)", "Raio Congelante (SV)"], special: "Raio Congelante: SV ou congelado por 2d6 horas." },
+  { name: "Teclado Mecânico Voador", type: "wyrdoo", dv: 3, ca: 8, sv: 7, moral: 12, atkBonus: 0, attacks: ["Digitação Mental (SV)"], special: "SV ou controla mente do alvo para atacar aliados." },
+  { name: "Trasgo Colecionador", type: "wyrdoo", dv: 1, ca: 6, sv: 10, moral: 5, atkBonus: 0, attacks: ["Mordida ou Adaga (1d6)"], special: "RM +1. Drena magia de itens mágicos." }
+];
+
+/* ==================== FACTORY & NORMALIZADOR DE PERSONAGEM ==================== */
+function createDefaultCharacter(index = 0) {
+  return {
+    id: "char_" + Date.now() + "_" + index + "_" + Math.floor(Math.random() * 999),
+    name: index === 0 ? "" : `Aventureiro #${index + 1}`,
+    class: "Combatente",
+    level: 1,
+    phys: 0,
+    ment: 0,
+    hpCur: 4,
+    hpMax: 4,
+    sv: 9,
+    ca: 6,
+    armor: "6",
+    xp: 0,
+    gold: 0,
+    desc: "",
+    portrait: "",
+    arrows: 0,
+    insistence: 0,
+    activeTab: "tabActions",
+    guideOpen: false,
+    conditions: { exhausted: false, frightened: false, poisoned: false, unconscious: false },
+    weapons: [{ name: "Espada", dmg: "1d6", range: "Curto", spec: false }],
+    skills: [{ name: "Especialização em Arma", note: "Espada", improved: false, uses: 0 }],
+    spells: [],
+    spellTargets: {},
+    gear: ["Mochila", "Odre", "Pederneira"],
+    followers: []
+  };
+}
+
+function normalizeCharacter(raw, index = 0) {
+  const base = createDefaultCharacter(index);
+  const c = { ...base, ...(raw || {}) };
+  c.conditions = { ...base.conditions, ...(c.conditions || {}) };
+  c.weapons = Array.isArray(c.weapons) ? c.weapons.map(w => ({ range: "Curto", dmg: "1d6", spec: false, ...w })) : [];
+  c.skills = Array.isArray(c.skills) ? c.skills.map(s => ({ note: "", improved: false, uses: 0, ...s })) : [];
+  c.spells = Array.isArray(c.spells) ? c.spells : [];
+  c.spellTargets = (c.spellTargets && typeof c.spellTargets === "object") ? c.spellTargets : {};
+  c.gear = Array.isArray(c.gear) ? c.gear : [];
+  c.followers = Array.isArray(c.followers) ? c.followers : [];
+  return c;
+}
+
+/* ==================== ESTADO GLOBAL ==================== */
+let state = {
+  accent: "#d97706",
+  sound: true,
+  activeCharIdx: 0,
+  chars: [createDefaultCharacter(0)],
+  customSpells: [],
+  resources: 2,
+  combat: {
+    round: 1,
+    side: "Jogadores",
+    distance: "Curto",
+    soloMode: true,
+    targetId: null,
+    monsters: []
+  },
+  solo: {
+    day: 1,
+    dungeonTurns: 0,
+    hexes: []
+  },
+  journal: {
+    notes: "",
+    monsters: [],
+    treasures: [],
+    npcs: ""
+  }
+};
+
+let coopChannel = null;
+let coopRoomCode = "";
+let customSpellTargetCharIdx = 0;
+
+function getAllSpells() {
+  return [...BASE_SPELLS_DATA, ...(state.customSpells || [])];
+}
+
+function getActiveChar() {
+  if (!state.chars || state.chars.length === 0) state.chars = [createDefaultCharacter(0)];
+  if (state.activeCharIdx >= state.chars.length) state.activeCharIdx = 0;
+  return state.chars[state.activeCharIdx];
+}
+
+/* ==================== ÁUDIO SINTETIZADO ==================== */
+let audioCtx = null;
+function playTone(freq = 420, type = "triangle", dur = 0.06) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function playDiceSound() {
+  playTone(280, "square", 0.04);
+  setTimeout(() => playTone(460, "triangle", 0.06), 45);
+}
+function toggleSound() {
+  state.sound = !state.sound;
+  document.getElementById("soundBtn").textContent = state.sound ? "🔊 Som: ON" : "🔇 Som: OFF";
+  if (state.sound) playTone(520);
+  saveLocal();
+}
+
+/* ==================== DADOS & LOG ==================== */
+function d(sides) { return Math.floor(Math.random() * sides) + 1; }
+function rollDice(count, sides) {
+  let arr = [];
+  for (let i = 0; i < count; i++) arr.push(d(sides));
+  return { rolls: arr, sum: arr.reduce((a, b) => a + b, 0) };
+}
+function getCharPenalty(char) {
+  let pen = 0;
+  if (char.conditions?.exhausted) pen -= 1;
+  if (char.conditions?.frightened) pen -= 1;
+  if (state.resources >= 6) pen -= 1;
+  return pen;
+}
+function addLog(title, detail, type = "", broadcast = true) {
+  const log = document.getElementById("diceLog");
+  const entry = document.createElement("div");
+  entry.className = `log-entry ${type}`;
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  entry.innerHTML = `<div style="display:flex;justify-content:space-between;gap:4px;"><strong>${title}</strong><span style="color:var(--text-muted);font-size:10px;white-space:nowrap;">${time}</span></div><div style="margin-top:2px;">${detail}</div>`;
+  log.prepend(entry);
+  if (broadcast && coopChannel) {
+    const sender = getActiveChar().name || "Aventureiro";
+    coopChannel.postMessage({ type: "log", sender, title, detail, logType: type });
+  }
+}
+function clearLog() {
+  playTone(300);
+  document.getElementById("diceLog").innerHTML = "";
+}
+
+function quickRoll(label, mod = 0, expr = "2d6") {
+  playDiceSound();
+  const count = expr === "1d6" ? 1 : 2;
+  const r = rollDice(count, 6);
+  const total = r.sum + mod;
+  const modStr = mod !== 0 ? (mod > 0 ? ` + ${mod}` : ` - ${Math.abs(mod)}`) : "";
+  addLog(`🎲 ${label}`, `Dados: [${r.rolls.join(", ")}]${modStr} = <strong>${total}</strong>`);
+  return { r, total };
+}
+
+function rollAdvDis(label, isHard) {
+  playDiceSound();
+  const r = rollDice(3, 6);
+  const sorted = [...r.rolls].sort((a, b) => a - b);
+  const kept = isHard ? [sorted[1], sorted[2]] : [sorted[0], sorted[1]];
+  const sum = kept[0] + kept[1];
+  addLog(`🎲 ${label}`, `3d6: [${r.rolls.join(", ")}] → Mantidos [${kept.join(", ")}] = <strong>${sum}</strong>`);
+}
+
+function rollD66() {
+  playDiceSound();
+  const a = d(6), b = d(6);
+  addLog("🎲 Rolagem d66", `Dezena ${a} / Unidade ${b} = <strong>${a}${b}</strong>`);
+}
+
+function rollFlee() {
+  playDiceSound();
+  const char = getActiveChar();
+  const pen = getCharPenalty(char);
+  const r = rollDice(2, 6);
+  const total = r.sum + pen;
+  let outcome = "";
+  if (total <= 5) outcome = "Falha: perseguidores alcançam o grupo!";
+  else if (total <= 8) outcome = `Escapa com custo! Consequência (1d6=${d(6)}): verifique pág. 20.`;
+  else if (total <= 11) outcome = "Escapa: o grupo despista os perseguidores.";
+  else outcome = `Escapa com vantagem! Benefício (1d6=${d(6)}): verifique pág. 21.`;
+  addLog("🏃 Tentativa de Fuga", `2d6 [${r.rolls.join(", ")}]${pen ? ` (${pen})` : ""} = <strong>${total}</strong> → ${outcome}`);
+}
+
+/* ==================== ORÁCULO VRZZN SIMPLIFICADO ==================== */
+function askVrzznOracle(odds) {
+  playDiceSound();
+  const qInput = document.getElementById("vrzznQuestionInput");
+  const q = qInput.value.trim();
+  const r = rollDice(2, 6);
+  const target = odds === "Provável" ? 5 : (odds === "Improvável" ? 9 : 7);
+  const isDoubles = r.rolls[0] === r.rolls[1];
+  let ans = r.sum >= target ? "SIM" : "NÃO";
+  if (r.sum === 12) ans = "SIM, E... (Extremo)";
+  else if (r.sum === 2) ans = "NÃO, E... (Complicação)";
+  else if (isDoubles) ans += " (Evento / Reviravolta!)";
+
+  const color = ans.startsWith("SIM") ? "var(--success)" : "var(--danger)";
+  const box = document.getElementById("vrzznSimpleOutput");
+  box.style.display = "block";
+  box.innerHTML = `${q ? `<div style="color:var(--text-muted);font-style:italic;">"${escapeAttr(q)}"</div>` : ""}<div>Probabilidade <b>${odds}</b> (2d6 [${r.rolls.join(", ")}] = ${r.sum} vs ${target}): <strong style="color:${color};">${ans}</strong></div>`;
+
+  addLog(
+    `🔮 Oráculo VRZZN (${odds})`,
+    `${q ? `<em>"${escapeAttr(q)}"</em> → ` : ""}2d6 [${r.rolls.join(", ")}] = <strong>${r.sum}</strong> → <strong style="color:${color};">${ans}</strong>`,
+    "chaos"
+  );
+}
+
+/* ==================== COMBATE, DISTÂNCIA POR MONSTRO & MIRAR ==================== */
+const DIST_ORDER = { "Curto": 1, "Médio": 2, "Longo": 3 };
+
+function isDistanceInRange(weaponRange, monsterDist) {
+  const wRank = DIST_ORDER[weaponRange] || 1;
+  const mRank = DIST_ORDER[monsterDist] || 1;
+  return wRank >= mRank;
+}
+
+function setCombatDistance(dist) {
+  playTone(480);
+  state.combat.distance = dist;
+  setCombatDistanceUIOnly(dist);
+  const hints = {
+    "Curto": "Curto (Corpo a corpo / Perto)",
+    "Médio": "Médio (Longe / Alcance médio)",
+    "Longo": "Longo (Muito longe)"
+  };
+  document.getElementById("distanceHint").textContent = hints[dist] || "";
+  state.combat.monsters.forEach(m => { m.distance = dist; });
+  addLog("📏 Distância Alterada", `Distância da cena definida para <strong>${dist}</strong>.`);
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function setMonsterDistance(id, dist) {
+  playTone(500);
+  const m = state.combat.monsters.find(x => x.id === id);
+  if (!m) return;
+  m.distance = dist;
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function toggleSoloCombat(enabled) {
+  state.combat.soloMode = enabled;
+  document.getElementById("soloActAllBtn").style.display = enabled ? "inline-flex" : "none";
+  renderSceneMonsters();
+  saveLocal();
+}
+
+function rollInitiative() {
+  playDiceSound();
+  const p = d(6), m = d(6);
+  let first = "Empate (ações simultâneas na 1ª rodada; depois Jogadores)";
+  if (p < m) { first = "Jogadores agem primeiro!"; state.combat.side = "Jogadores"; }
+  else if (m < p) { first = "Monstros agem primeiro!"; state.combat.side = "Monstros"; }
+  state.combat.round = 1;
+  updateCombatHeaderUI();
+  addLog("⚡ Iniciativa (Menor age 1º)", `Jogadores: <strong>${p}</strong> vs Monstros: <strong>${m}</strong> → ${first}`, "combat");
+  saveLocal();
+  broadcastState();
+}
+
+function nextCombatTurn() {
+  playTone(540);
+  if (state.combat.side === "Jogadores") {
+    state.combat.side = "Monstros";
+  } else {
+    state.combat.side = "Jogadores";
+    state.combat.round += 1;
+  }
+  updateCombatHeaderUI();
+  addLog("⏭️ Turno de Combate", `Rodada <strong>${state.combat.round}</strong> — <strong>Turno dos ${state.combat.side}</strong>.`, "combat");
+  saveLocal();
+  broadcastState();
+}
+
+function updateCombatHeaderUI() {
+  document.getElementById("combatRoundDisplay").textContent = state.combat.round;
+  const sideEl = document.getElementById("combatSideDisplay");
+  sideEl.textContent = `Turno ${state.combat.side}`;
+  sideEl.style.color = state.combat.side === "Jogadores" ? "var(--accent)" : "var(--danger)";
+}
+
+function populateSceneMonsterSelect() {
+  const sel = document.getElementById("sceneMonsterSelect");
+  sel.innerHTML = BESTIARY.map((m, idx) => `<option value="${idx}">${m.name} (DV ${m.dv} | CA ${m.ca})</option>`).join("");
+}
+
+function addSceneMonster(bestiaryIdx = null) {
+  playTone(440);
+  const idx = bestiaryIdx !== null ? bestiaryIdx : parseInt(document.getElementById("sceneMonsterSelect").value);
+  const tpl = BESTIARY[idx];
+  if (!tpl) return;
+  const hpRoll = rollDice(Math.max(1, tpl.dv), 6).sum;
+  const newM = {
+    id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+    name: tpl.name,
+    dv: tpl.dv,
+    ca: tpl.ca,
+    sv: tpl.sv,
+    moral: tpl.moral,
+    atkBonus: tpl.atkBonus || 0,
+    attacks: [...tpl.attacks],
+    special: tpl.special,
+    hpCur: hpRoll,
+    hpMax: hpRoll,
+    distance: state.combat.distance || "Curto",
+    moralChecked: false
+  };
+  state.combat.monsters.push(newM);
+  if (!state.combat.targetId) state.combat.targetId = newM.id;
+  addLog("👹 Inimigo na Cena", `<strong>${newM.name}</strong> entrou em distância <strong>${newM.distance}</strong> (PV ${hpRoll}, CA ${newM.ca}).`, "combat");
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function setTargetMonster(id) {
+  playTone(620);
+  state.combat.targetId = id || null;
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function clearTarget() {
+  state.combat.targetId = null;
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function getTargetedMonster() {
+  return state.combat.monsters.find(m => m.id === state.combat.targetId && m.hpCur > 0) || null;
+}
+
+function modMonsterHP(id, delta) {
+  const m = state.combat.monsters.find(x => x.id === id);
+  if (!m) return;
+  const wasAlive = m.hpCur > 0;
+  m.hpCur = Math.max(0, m.hpCur + delta);
+  if (wasAlive && m.hpCur === 0) {
+    addLog("💀 Inimigo Abatido!", `<strong>${m.name}</strong> chegou a 0 PV (+${m.dv * 10} XP para o grupo).`, "success");
+    if (state.combat.targetId === id) {
+      const nextAlive = state.combat.monsters.find(x => x.hpCur > 0);
+      state.combat.targetId = nextAlive ? nextAlive.id : null;
+    }
+  }
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function removeSceneMonster(id) {
+  state.combat.monsters = state.combat.monsters.filter(x => x.id !== id);
+  if (state.combat.targetId === id) state.combat.targetId = null;
+  renderSceneMonsters();
+  renderAllCharacters();
+  saveLocal();
+  broadcastState();
+}
+
+function soloMonsterAction(id) {
+  const m = state.combat.monsters.find(x => x.id === id);
+  if (!m || m.hpCur <= 0) return;
+  playDiceSound();
+
+  if (m.hpCur <= Math.ceil(m.hpMax / 2) && !m.moralChecked && m.moral < 12) {
+    m.moralChecked = true;
+    const mRoll = rollDice(2, 6).sum;
+    if (mRoll > m.moral) {
+      const fleeType = d(6) <= 3 ? "Todo o grupo foge/recua!" : "Metade abandona o combate!";
+      addLog(`🏳️ Moral Falhou: ${m.name}`, `2d6 = <strong>${mRoll}</strong> (Moral ${m.moral}) → ${fleeType}`, "combat");
+      renderSceneMonsters();
+      saveLocal();
+      return;
+    } else {
+      addLog(`🛡️ Moral Mantida: ${m.name}`, `2d6 = <strong>${mRoll}</strong> ≤ Moral ${m.moral}. Continua lutando!`, "combat");
+    }
+  }
+
+  const candidates = [];
+  state.chars.forEach((c, cIdx) => {
+    if (c.hpCur > 0) candidates.push({ name: c.name || `Personagem #${cIdx + 1}`, ca: c.ca, isPlayer: true, cIdx });
+    (c.followers || []).forEach(f => {
+      if (f.hpCur > 0) candidates.push({ name: `${f.name} (${c.name || `#${cIdx+1}`})`, ca: f.ca, isPlayer: false, cIdx, fId: f.id });
+    });
+  });
+  if (candidates.length === 0) return;
+  const target = candidates[Math.floor(Math.random() * candidates.length)];
+
+  const atkStr = m.attacks[0] || "Ataque (1d6)";
+  const rAtk = rollDice(2, 6);
+  const totalAtk = rAtk.sum + (m.atkBonus || 0);
+  const hit = totalAtk >= target.ca;
+  const mDist = m.distance || state.combat.distance || "Curto";
+  let dmgTxt = "";
+  if (hit) {
+    let dmgDice = 1;
+    let dmgSides = 6;
+    if (atkStr.includes("3d6")) dmgDice = 3;
+    else if (atkStr.includes("2d6")) dmgDice = 2;
+    else if (atkStr.includes("1d3")) dmgSides = 3;
+    const dmg = rollDice(dmgDice, dmgSides).sum;
+    dmgTxt = ` → <strong style="color:var(--danger)">ACERTOU! Dano: ${dmg}</strong>`;
+    if (target.isPlayer) {
+      modCharHP(target.cIdx, -dmg);
+    } else {
+      const f = state.chars[target.cIdx].followers.find(x => x.id === target.fId);
+      if (f) { f.hpCur = Math.max(0, f.hpCur - dmg); renderAllCharacters(); }
+    }
+  } else {
+    dmgTxt = ` → <span style="color:var(--text-muted)">Errou (CA ${target.ca})</span>`;
+  }
+
+  addLog(
+    `🤖 ${m.name} → ${escapeAttr(target.name)} [${mDist}]`,
+    `${atkStr}: 2d6 [${rAtk.rolls.join(", ")}]${m.atkBonus ? ` +${m.atkBonus}` : ""} = <strong>${totalAtk}</strong> vs CA ${target.ca}${dmgTxt}<br><span style="font-size:11px;color:var(--text-muted);">Especial: ${m.special}</span>`,
+    "combat"
+  );
+  renderSceneMonsters();
+  saveLocal();
+}
+
+function soloActAllMonsters() {
+  const alive = state.combat.monsters.filter(m => m.hpCur > 0);
+  if (alive.length === 0) {
+    addLog("🤖 Modo Solo", "Nenhum monstro ativo na cena.");
+    return;
+  }
+  alive.forEach((m, i) => setTimeout(() => soloMonsterAction(m.id), i * 180));
+}
+
+function renderSceneMonsters() {
+  const list = document.getElementById("sceneMonstersList");
+  const banner = document.getElementById("targetedBanner");
+  const target = getTargetedMonster();
+
+  if (target) {
+    banner.style.display = "flex";
+    document.getElementById("targetedName").textContent = target.name;
+    document.getElementById("targetedCA").textContent = target.ca;
+    document.getElementById("targetedDist").textContent = target.distance || state.combat.distance;
+  } else {
+    banner.style.display = "none";
+  }
+
+  if (state.combat.monsters.length === 0) {
+    list.innerHTML = `<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:8px;">Nenhum inimigo na cena. Adicione acima para mirar e combater.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.combat.monsters.map(m => {
+    const isTargeted = state.combat.targetId === m.id && m.hpCur > 0;
+    const isDead = m.hpCur <= 0;
+    const bloodied = !isDead && m.hpCur <= Math.ceil(m.hpMax / 2);
+    const mDist = m.distance || state.combat.distance || "Curto";
+    return `
+      <div class="monster-card ${isTargeted ? "targeted" : ""} ${isDead ? "dead" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+          <div>
+            <strong>${escapeAttr(m.name)}</strong>
+            <span class="badge badge-info">${mDist}</span>
+            ${bloodied ? '<span class="badge badge-danger">≤50% PV</span>' : ""}
+            ${isDead ? '<span class="badge">Abatido</span>' : ""}
+          </div>
+          <div style="display:flex;gap:3px;">
+            ${!isDead ? `<button class="btn-xs ${isTargeted ? "btn-danger" : ""}" onclick="setTargetMonster('${m.id}')" title="Mirar neste inimigo">🎯 ${isTargeted ? "Mirado" : "Mirar"}</button>` : ""}
+            <button class="btn-xs" onclick="removeSceneMonster('${m.id}')" title="Remover">✕</button>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin:3px 0;display:flex;justify-content:space-between;align-items:center;">
+          <span>PV: <strong style="color:#fff;">${m.hpCur}/${m.hpMax}</strong> • CA: <strong>${m.ca}</strong> • Moral: ${m.moral}</span>
+          ${!isDead ? `
+            <select onchange="setMonsterDistance('${m.id}', this.value)" style="width:auto;padding:1px 4px;font-size:10px;" title="Distância deste monstro">
+              <option value="Curto" ${mDist==="Curto"?"selected":""}>Curto</option>
+              <option value="Médio" ${mDist==="Médio"?"selected":""}>Médio</option>
+              <option value="Longo" ${mDist==="Longo"?"selected":""}>Longo</option>
+            </select>
+          ` : ""}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">
+          <button class="btn-xs btn-danger" onclick="modMonsterHP('${m.id}', -1)">-1</button>
+          <button class="btn-xs btn-danger" onclick="modMonsterHP('${m.id}', -d(6))">-1d6</button>
+          <button class="btn-xs btn-success" onclick="modMonsterHP('${m.id}', 1)">+1</button>
+          ${state.combat.soloMode && !isDead ? `<button class="btn-xs btn-accent" onclick="soloMonsterAction('${m.id}')" style="margin-left:auto;">🤖 Agir (Solo)</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ==================== ATAQUES, ARMAS & HABILIDADES POR PERSONAGEM ==================== */
+function getClassCombatBonus(char) {
+  if (char.class === "Combatente") return Math.ceil(char.level / 2);
+  return 0;
+}
+function getSneakDice(char) {
+  if (char.class !== "Especialista") return 0;
+  return Math.ceil(char.level / 2);
+}
+
+function rollWeaponAttack(cIdx, wIdx, isSneak = false) {
+  state.activeCharIdx = cIdx;
+  const char = state.chars[cIdx];
+  const w = char.weapons[wIdx];
+  const target = getTargetedMonster();
+  const wRange = w.range || "Curto";
+
+  if (target) {
+    const mDist = target.distance || state.combat.distance || "Curto";
+    if (!isDistanceInRange(wRange, mDist)) {
+      playTone(210);
+      addLog(
+        `🚫 Fora de Alcance (${escapeAttr(char.name || `#${cIdx+1}`)})`,
+        `<strong>${escapeAttr(w.name)}</strong> (Alcance: ${wRange}) não alcança <strong>${escapeAttr(target.name)}</strong> na distância <strong>${mDist}</strong>!`,
+        "combat"
+      );
+      return;
+    }
+  }
+
+  playDiceSound();
+  const classAtk = getClassCombatBonus(char);
+  const specAtk = w.spec ? (char.skills.some(s => s.name === "Especialização em Arma" && s.improved) ? 2 : 1) : 0;
+  const pen = getCharPenalty(char);
+  const totalMod = char.phys + classAtk + specAtk + pen;
+  const r = rollDice(2, 6);
+  const total = r.sum + totalMod;
+
+  let targetStr = "";
+  const mDist = target ? (target.distance || state.combat.distance || "Curto") : state.combat.distance;
+
+  if (target) {
+    const hit = total >= target.ca;
+    if (hit) {
+      let dmg = d(6);
+      let extraTxt = "";
+      if (w.dmg === "1d3") dmg = d(3);
+      if (w.dmg === "2d6") dmg = rollDice(2, 6).sum;
+      if (isSneak) {
+        const sDice = getSneakDice(char);
+        const sRoll = rollDice(sDice, 6).sum;
+        dmg += sRoll;
+        extraTxt += ` + Furtivo (${sDice}d6=${sRoll})`;
+      }
+      modMonsterHP(target.id, -dmg);
+      targetStr = ` vs 🎯 <strong>${escapeAttr(target.name)}</strong> (CA ${target.ca} • ${mDist}) → <span style="color:var(--success)">ACERTOU!</span> Dano: <strong>${dmg}</strong>${extraTxt}`;
+    } else {
+      targetStr = ` vs 🎯 <strong>${escapeAttr(target.name)}</strong> (CA ${target.ca} • ${mDist}) → <span style="color:var(--danger)">ERROU</span>`;
+    }
+  } else {
+    let dmg = w.dmg === "1d3" ? d(3) : (w.dmg === "2d6" ? rollDice(2, 6).sum : d(6));
+    let extraTxt = "";
+    if (isSneak) {
+      const sDice = getSneakDice(char);
+      const sRoll = rollDice(sDice, 6).sum;
+      dmg += sRoll;
+      extraTxt = ` + Furtivo (${sDice}d6=${sRoll})`;
+    }
+    targetStr = ` (Sem alvo mirado) • Dano potencial (${w.dmg}${extraTxt}): <strong>${dmg}</strong>`;
+  }
+
+  addLog(
+    `⚔️ ${escapeAttr(char.name || `Personagem #${cIdx+1}`)}: ${escapeAttr(w.name)} [${wRange}]`,
+    `2d6 [${r.rolls.join(", ")}] ${fmtMod(totalMod)} = <strong>${total}</strong>${targetStr}`,
+    "combat"
+  );
+}
+
+function addWeapon(cIdx) {
+  state.chars[cIdx].weapons.push({ name: "Adaga", dmg: "1d6", range: "Curto", spec: false });
+  renderAllCharacters();
+  saveLocal();
+}
+function removeWeapon(cIdx, wIdx) {
+  state.chars[cIdx].weapons.splice(wIdx, 1);
+  renderAllCharacters();
+  saveLocal();
+}
+
+function addSkill(cIdx) {
+  state.chars[cIdx].skills.push({ name: SKILLS_DATA[0].name, note: "", improved: false, uses: 0 });
+  renderAllCharacters();
+  saveLocal();
+}
+function removeSkill(cIdx, sIdx) {
+  state.chars[cIdx].skills.splice(sIdx, 1);
+  renderAllCharacters();
+  saveLocal();
+}
+function rollSkillTest(cIdx, name, bonus) {
+  state.activeCharIdx = cIdx;
+  const char = state.chars[cIdx];
+  playDiceSound();
+  const pen = getCharPenalty(char);
+  const r = rollDice(2, 6);
+  const total = r.sum + bonus + pen;
+  addLog(`🎯 ${escapeAttr(char.name || `Personagem #${cIdx+1}`)} — ${escapeAttr(name)}`, `2d6 [${r.rolls.join(", ")}] +${bonus}${pen ? ` (${pen})` : ""} = <strong>${total}</strong> (+ Atributo se aplicável)`);
+}
+
+function addCharArrowsRoll(cIdx) {
+  playDiceSound();
+  const r = rollDice(4, 6).sum;
+  state.chars[cIdx].arrows = (state.chars[cIdx].arrows || 0) + r;
+  renderAllCharacters();
+  saveLocal();
+  addLog(`🏹 Flechas (${escapeAttr(state.chars[cIdx].name || `#${cIdx+1}`)})`, `+${r} flechas (4d6).`);
+}
+
+function addCharGearItem(cIdx) {
+  const inp = document.getElementById(`newItemInput_${cIdx}`);
+  if (!inp || !inp.value.trim()) return;
+  state.chars[cIdx].gear.push(inp.value.trim());
+  renderAllCharacters();
+  saveLocal();
+}
+
+/* ==================== MAGIA, ENVIO AO CHAT, ALVOS & CRIAÇÃO PRÓPRIA ==================== */
+function learnSelectedSpell(cIdx) {
+  const sel = document.getElementById(`spellCatalogSelect_${cIdx}`);
+  const idx = parseInt(sel.value);
+  const sp = getAllSpells()[idx];
+  if (!sp || state.chars[cIdx].spells.includes(sp.name)) return;
+  state.chars[cIdx].spells.push(sp.name);
+  renderAllCharacters();
+  saveLocal();
+}
+function learnRandomSpell(cIdx) {
+  const all = getAllSpells();
+  const allowed = all.filter(s => s.d66 > 0 && !state.chars[cIdx].spells.includes(s.name));
+  if (allowed.length === 0) return;
+  const pick = allowed[Math.floor(Math.random() * allowed.length)];
+  state.chars[cIdx].spells.push(pick.name);
+  addLog(`✨ ${escapeAttr(state.chars[cIdx].name || `Personagem #${cIdx+1}`)}: Nova Magia`, `Aprendeu <strong>${escapeAttr(pick.name)}</strong> (d66: ${pick.d66}).`, "chaos");
+  renderAllCharacters();
+  saveLocal();
+}
+function forgetSpell(cIdx, name) {
+  state.chars[cIdx].spells = state.chars[cIdx].spells.filter(x => x !== name);
+  renderAllCharacters();
+  saveLocal();
+}
+function resetInsistence(cIdx) {
+  state.chars[cIdx].insistence = 0;
+  renderAllCharacters();
+  saveLocal();
+}
+function setSpellTarget(cIdx, spellName, val) {
+  if (!state.chars[cIdx].spellTargets) state.chars[cIdx].spellTargets = {};
+  state.chars[cIdx].spellTargets[spellName] = val;
+  saveLocal();
+}
+
+function getAvailableSpellTargets() {
+  const opts = [{ value: "", label: "Sem alvo específico / Área" }];
+  state.combat.monsters.filter(m => m.hpCur > 0).forEach(m => {
+    opts.push({ value: `Inimigo: ${m.name} (${m.distance || state.combat.distance})`, label: `👹 Inimigo: ${m.name} (${m.distance || state.combat.distance})` });
+  });
+  state.chars.forEach((c, idx) => {
+    const cLabel = c.name || `Personagem #${idx + 1}`;
+    opts.push({ value: `Aliado: ${cLabel}`, label: `🛡️ Aliado: ${cLabel}` });
+    (c.followers || []).forEach(f => {
+      opts.push({ value: `Aliado: ${f.name} (${cLabel})`, label: `👥 Seguidor: ${f.name} (${cLabel})` });
+    });
+  });
+  return opts;
+}
+
+function shareSpellToChat(cIdx, spellName) {
+  playTone(540);
+  const char = state.chars[cIdx];
+  const sp = getAllSpells().find(s => s.name === spellName);
+  if (!sp) return;
+  const selectedTarget = (char.spellTargets && char.spellTargets[spellName]) || "";
+  const diffsSummary = sp.diffs.map(d => `<b>Dif ${d.d}:</b> ${escapeAttr(d.e)}`).join(" | ");
+  addLog(
+    `📜 Grimório (${escapeAttr(char.name || `Personagem #${cIdx+1}`)}): ${escapeAttr(sp.name)}`,
+    `Alcance: <strong>${sp.range}</strong> • Caos: <strong>${sp.chaos[0]}-${sp.chaos[1]}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br><em>${escapeAttr(sp.desc)}</em><br><span style="font-size:11px;color:var(--text-muted);">${diffsSummary}</span>`,
+    "info"
+  );
+}
+
+function castSpell(cIdx, spellName, diff) {
+  state.activeCharIdx = cIdx;
+  const char = state.chars[cIdx];
+  const sp = getAllSpells().find(s => s.name === spellName);
+  if (!sp) return;
+
+  playDiceSound();
+  const r = rollDice(2, 6);
+  const isMage = char.class === "UsuarioMagia";
+  const lvlBonus = isMage ? char.level : 0;
+  const pen = getCharPenalty(char);
+  const total = r.sum + char.ment + lvlBonus + pen;
+  const success = total >= diff;
+
+  const chaosMin = sp.chaos[0];
+  const chaosMax = Math.min(12, sp.chaos[1] + (char.insistence || 0));
+  const triggeredChaos = r.sum >= chaosMin && r.sum <= chaosMax;
+
+  if (success) char.insistence = 0;
+  else char.insistence = Math.min(10, (char.insistence || 0) + 1);
+
+  const selectedTarget = (char.spellTargets && char.spellTargets[spellName]) || "";
+  const diffObj = sp.diffs.find(d => d.d === diff);
+  const effectTxt = diffObj ? escapeAttr(diffObj.e) : "";
+
+  addLog(
+    `✨ ${escapeAttr(char.name || `Personagem #${cIdx+1}`)}: ${escapeAttr(sp.name)} (Dif ${diff})`,
+    `Alcance: <strong>${sp.range}</strong>${selectedTarget ? ` • Alvo: <strong>${escapeAttr(selectedTarget)}</strong>` : ""}<br>Natural 2d6: <strong>${r.sum}</strong> [${r.rolls.join(", ")}] ${fmtMod(char.ment)}${lvlBonus ? ` +${lvlBonus}(Nív)` : ""}${pen ? ` (${pen})` : ""} = <strong>${total}</strong> → ${success ? `<span style="color:var(--success)">SUCESSO!</span> (${effectTxt})` : '<span style="color:var(--danger)">FALHA!</span>'}<br><span style="font-size:11px;color:var(--text-muted);">${escapeAttr(sp.desc)}</span>${triggeredChaos ? `<br><strong style="color:var(--purple)">🌀 CONTATO COM O CAOS (${chaosMin}-${chaosMax})!</strong>` : ""}`,
+    triggeredChaos ? "chaos" : (success ? "success" : "combat")
+  );
+
+  if (triggeredChaos) rollChaosMagic(cIdx);
+  renderAllCharacters();
+  saveLocal();
+}
+
+function rollChaosMagic(cIdx) {
+  const char = state.chars[cIdx] || getActiveChar();
+  playDiceSound();
+  const r = rollDice(2, 6);
+  const isMage = char.class === "UsuarioMagia";
+  const bonus = isMage ? char.level : 0;
+  const total = r.sum + bonus;
+  const row = CHAOS_TABLE.find(c => total >= c.min && total <= c.max) || CHAOS_TABLE[CHAOS_TABLE.length - 1];
+  addLog(
+    `🌀 Caos Mágico — ${escapeAttr(char.name || `Personagem #${cIdx+1}`)} (${total})`,
+    `2d6 [${r.rolls.join(", ")}]${bonus ? ` +${bonus}(Nív)` : ""} = <strong>${total}</strong><br><strong>${row.title}:</strong> ${row.text}`,
+    "chaos"
+  );
+}
+
+/* Modal de Magia Própria */
+function openCustomSpellModal(cIdx) {
+  customSpellTargetCharIdx = cIdx;
+  document.getElementById("csName").value = "";
+  document.getElementById("csDesc").value = "";
+  document.getElementById("csD1").value = 6;
+  document.getElementById("csE1").value = "1d6 rodadas (efeito menor)";
+  document.getElementById("csD2").value = 8;
+  document.getElementById("csE2").value = "10 min (efeito moderado)";
+  document.getElementById("csD3").value = 10;
+  document.getElementById("csE3").value = "1 hora (efeito máximo)";
+  document.getElementById("customSpellModal").classList.add("open");
+}
+function closeCustomSpellModal() {
+  document.getElementById("customSpellModal").classList.remove("open");
+}
+function saveCustomSpell() {
+  const name = document.getElementById("csName").value.trim();
+  const desc = document.getElementById("csDesc").value.trim() || "Magia criada pelo conjurador.";
+  if (!name) { alert("Informe o nome da magia."); return; }
+
+  const range = document.getElementById("csRange").value;
+  const chaosMax = parseInt(document.getElementById("csChaosMax").value) || 3;
+  const targetType = document.getElementById("csTargetType").value;
+
+  const diffs = [];
+  const d1 = parseInt(document.getElementById("csD1").value);
+  const e1 = document.getElementById("csE1").value.trim();
+  if (d1 && e1) diffs.push({ d: d1, e: e1 });
+
+  const d2 = parseInt(document.getElementById("csD2").value);
+  const e2 = document.getElementById("csE2").value.trim();
+  if (d2 && e2) diffs.push({ d: d2, e: e2 });
+
+  const d3 = parseInt(document.getElementById("csD3").value);
+  const e3 = document.getElementById("csE3").value.trim();
+  if (d3 && e3) diffs.push({ d: d3, e: e3 });
+
+  if (diffs.length === 0) diffs.push({ d: 7, e: "Efeito padrão (1d6 rodadas)" });
+
+  const newSpell = {
+    d66: 0,
+    custom: true,
+    name: `${name} [Própria]`,
+    chaos: [2, chaosMax],
+    range,
+    targetType,
+    diffs,
+    desc
+  };
+
+  state.customSpells.push(newSpell);
+  const char = state.chars[customSpellTargetCharIdx] || getActiveChar();
+  if (!char.spells.includes(newSpell.name)) {
+    char.spells.push(newSpell.name);
+  }
+
+  closeCustomSpellModal();
+  addLog(
+    `✨ Nova Magia Própria Criada (${escapeAttr(char.name || `#${customSpellTargetCharIdx+1}`)})`,
+    `<strong>${escapeAttr(newSpell.name)}</strong> • Alcance: ${range} • Caos 2-${chaosMax}<br><em>${escapeAttr(desc)}</em>`,
+    "chaos"
+  );
+  renderAllCharacters();
+  saveLocal();
+}
+
+/* ==================== RENDERIZAÇÃO DE MÚLTIPLOS PERSONAGENS ==================== */
+function addNewCharacterSheet(randomize = false) {
+  playTone(540);
+  const newIdx = state.chars.length;
+  const newChar = createDefaultCharacter(newIdx);
+  state.chars.push(newChar);
+  state.activeCharIdx = newIdx;
+  if (randomize) {
+    generateRandomCharacter(newIdx);
+  } else {
+    addLog("➕ Nova Ficha Adicionada", `Criada ficha em branco para <strong>${escapeAttr(newChar.name)}</strong>.`, "success");
+    renderAllCharacters();
+    saveLocal();
+  }
+}
+
+function removeCharacterSheet(cIdx) {
+  if (state.chars.length <= 1) return;
+  const cName = state.chars[cIdx].name || `Personagem #${cIdx + 1}`;
+  if (!confirm(`Remover a ficha de "${cName}"?`)) return;
+  playTone(230);
+  state.chars.splice(cIdx, 1);
+  if (state.activeCharIdx >= state.chars.length) state.activeCharIdx = state.chars.length - 1;
+  renderAllCharacters();
+  saveLocal();
+}
+
+function setActiveCharacter(cIdx) {
+  state.activeCharIdx = cIdx;
+  renderAllCharacters();
+  saveLocal();
+}
+
+function selectActiveCharacterSilent(cIdx) {
+  if (state.activeCharIdx === cIdx) return;
+  state.activeCharIdx = cIdx;
+  document.querySelectorAll(".char-sheet-block").forEach((el, idx) => {
+    el.classList.toggle("active-char", idx === cIdx);
+  });
+  saveLocal();
+}
+
+function generateRandomCharacter(cIdx) {
+  playDiceSound();
+  const names = ["Kaelen", "Mirella", "Torin", "Soraia", "Bram", "Vesper", "Orin", "Lyra", "Darian", "Isolde"];
+  const titles = ["das Cinzas", "de Wyrdlands", "do Pântano Negro", "Olho-de-Corvo", "da Torre Partida", "Mão-de-Ferro"];
+  const descs = [
+    "Capa esfarrapada, olhar desconfiado e um amuleto rachado.",
+    "Cicatriz no rosto, botas gastas de estrada e cheiro de fumaça.",
+    "Veste túnica manchada de tinta arcana e carrega anotações estranhas.",
+    "Silencioso, sempre vigiando as sombras com um sorriso cético."
+  ];
+
+  const rollMod = () => {
+    const r = rollDice(2, 6).sum;
+    if (r === 2) return -2;
+    if (r <= 4) return -1;
+    if (r <= 9) return 0;
+    if (r <= 11) return 1;
+    return 2;
+  };
+
+  const phys = rollMod();
+  const ment = rollMod();
+  const hp = Math.max(1, d(6) + phys);
+  const weapons = [
+    { name: "Adaga", dmg: "1d6", range: "Curto" },
+    { name: "Espada", dmg: "1d6", range: "Curto" },
+    { name: "Machado", dmg: "1d6", range: "Curto" },
+    { name: "Lança", dmg: "1d6", range: "Médio" },
+    { name: "Arco", dmg: "1d6", range: "Longo" },
+    { name: "Porrete / Bastão", dmg: "1d6", range: "Curto" }
+  ];
+  const wPick = weapons[d(6) - 1];
+  const armorRoll = rollDice(2, 6).sum;
+  const armorCA = armorRoll <= 4 ? "6" : (armorRoll <= 9 ? "7" : (armorRoll <= 11 ? "8" : "9"));
+  const classes = ["Combatente", "Especialista", "UsuarioMagia"];
+  const cls = classes[Math.floor(Math.random() * classes.length)];
+  const skillPick = SKILLS_DATA[Math.floor(Math.random() * SKILLS_DATA.length)];
+
+  const old = state.chars[cIdx];
+  state.chars[cIdx] = normalizeCharacter({
+    ...old,
+    name: `${names[Math.floor(Math.random()*names.length)]} ${titles[Math.floor(Math.random()*titles.length)]}`,
+    class: cls,
+    level: 1,
+    phys, ment,
+    hpCur: hp, hpMax: hp,
+    sv: 9,
+    ca: parseInt(armorCA),
+    armor: armorCA,
+    xp: 0, gold: d(6) * 10,
+    desc: descs[Math.floor(Math.random()*descs.length)],
+    arrows: wPick.name === "Arco" ? rollDice(4, 6).sum : 0,
+    insistence: 0,
+    conditions: { exhausted: false, frightened: false, poisoned: false, unconscious: false },
+    weapons: [{ name: wPick.name, dmg: wPick.dmg, range: wPick.range, spec: skillPick.name === "Especialização em Arma" }],
+    skills: [{ name: skillPick.name, note: skillPick.name === "Especialização em Arma" ? wPick.name : "", improved: false, uses: 0 }],
+    spells: [],
+    spellTargets: {},
+    gear: ["Mochila", "Odre", "Pederneira", "Tocha"],
+    followers: []
+  }, cIdx);
+
+  if (cls === "UsuarioMagia") {
+    learnRandomSpell(cIdx);
+    learnRandomSpell(cIdx);
+  }
+  if (skillPick.name === "Conjuração Caótica") {
+    learnRandomSpell(cIdx);
+  }
+
+  renderAllCharacters();
+  addLog("🎲 Personagem Gerado", `<strong>${escapeAttr(state.chars[cIdx].name)}</strong> (${cls} Nível 1, PV ${hp}, CA ${armorCA}).`, "success");
+  saveLocal();
+}
+
+function resetSheet(cIdx) {
+  if (!confirm("Deseja zerar toda a ficha deste personagem?")) return;
+  playTone(220);
+  const oldId = state.chars[cIdx].id;
+  state.chars[cIdx] = createDefaultCharacter(cIdx);
+  state.chars[cIdx].id = oldId;
+  renderAllCharacters();
+  addLog("🗑️ Ficha Limpa", `Campos do personagem #${cIdx+1} zerados.`);
+  saveLocal();
+}
+
+function modCharStat(cIdx, stat, delta) {
+  playTone(440);
+  state.chars[cIdx][stat] = Math.min(4, Math.max(-3, state.chars[cIdx][stat] + delta));
+  renderAllCharacters();
+  saveLocal();
+}
+function modCharHP(cIdx, delta) {
+  playTone(delta < 0 ? 260 : 520);
+  const c = state.chars[cIdx];
+  c.hpCur = Math.min(c.hpMax, c.hpCur + delta);
+  c.conditions.unconscious = c.hpCur <= 0;
+  renderAllCharacters();
+  saveLocal();
+}
+function modCharMaxHP(cIdx, delta) {
+  const c = state.chars[cIdx];
+  c.hpMax = Math.max(1, c.hpMax + delta);
+  c.hpCur = Math.min(c.hpMax, c.hpCur + delta);
+  renderAllCharacters();
+  saveLocal();
+}
+function modCharSV(cIdx, delta) {
+  state.chars[cIdx].sv = Math.min(12, Math.max(2, state.chars[cIdx].sv + delta));
+  renderAllCharacters();
+  saveLocal();
+}
+function modCharCA(cIdx, delta) {
+  state.chars[cIdx].ca = Math.min(14, Math.max(4, state.chars[cIdx].ca + delta));
+  renderAllCharacters();
+  saveLocal();
+}
+function onCharLevelChange(cIdx, lvl) {
+  const n = Math.min(8, Math.max(1, parseInt(lvl) || 1));
+  state.chars[cIdx].level = n;
+  const svTable = { 1:9, 2:8, 3:8, 4:7, 5:7, 6:6, 7:6, 8:5 };
+  state.chars[cIdx].sv = svTable[n];
+  renderAllCharacters();
+  saveLocal();
+}
+function onCharArmorChange(cIdx, val) {
+  state.chars[cIdx].armor = val;
+  state.chars[cIdx].ca = parseInt(val);
+  renderAllCharacters();
+  saveLocal();
+}
+function handleCharPortrait(cIdx, e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.chars[cIdx].portrait = ev.target.result;
+    renderAllCharacters();
+    saveLocal();
+  };
+  reader.readAsDataURL(file);
+}
+function rollCharAttr(cIdx, name, val) {
+  state.activeCharIdx = cIdx;
+  const char = state.chars[cIdx];
+  playDiceSound();
+  const pen = getCharPenalty(char);
+  const r = rollDice(2, 6);
+  const total = r.sum + val + pen;
+  const penTxt = pen !== 0 ? ` (Penalidade ${pen})` : "";
+  addLog(`🎲 ${escapeAttr(char.name || `Personagem #${cIdx+1}`)} — ${name}`, `2d6 [${r.rolls.join(", ")}] ${fmtMod(val)}${penTxt} = <strong>${total}</strong> (Norm 7 | Dif 10 | Ext 12)`);
+}
+function rollCharSave(cIdx) {
+  state.activeCharIdx = cIdx;
+  const char = state.chars[cIdx];
+  playDiceSound();
+  const r = rollDice(2, 6);
+  const ok = r.sum >= char.sv;
+  addLog(
+    `🛡️ ${escapeAttr(char.name || `Personagem #${cIdx+1}`)} — Salvaguarda (Meta ${char.sv})`,
+    `2d6 [${r.rolls.join(", ")}] = <strong>${r.sum}</strong> → ${ok ? '<span style="color:var(--success)">SUCESSO!</span>' : '<span style="color:var(--danger)">FALHA!</span>'}`,
+    ok ? "success" : "combat"
+  );
+}
+function getCharFollowerMoral(char) {
+  const m = char.ment;
+  if (m >= 2) return 8;
+  if (m === 1) return 7;
+  if (m === 0) return 6;
+  if (m === -1) return 5;
+  return 4;
+}
+function addCharFollower(cIdx) {
+  const raw = document.getElementById(`hirelingPreset_${cIdx}`).value.split("|");
+  const hp = d(6) + (raw[0] === "Mercenário" ? 2 : 0);
+  state.chars[cIdx].followers.push({
+    id: "f_" + Date.now() + "_" + Math.floor(Math.random()*99),
+    name: raw[0],
+    wage: raw[1],
+    hpCur: hp,
+    hpMax: hp,
+    ca: parseInt(raw[3]),
+    phys: parseInt(raw[4]),
+    ment: parseInt(raw[5]),
+    sv: 10
+  });
+  renderAllCharacters();
+  saveLocal();
+}
+function rollCharFollowerTest(cIdx, fId, type) {
+  const char = state.chars[cIdx];
+  const f = char.followers.find(x => x.id === fId);
+  if (!f) return;
+  playDiceSound();
+  const r = rollDice(2, 6);
+  const moral = getCharFollowerMoral(char);
+  const prefix = `👥 ${escapeAttr(f.name)} (${escapeAttr(char.name || `#${cIdx+1}`)})`;
+  if (type === "phys") addLog(`${prefix} — Físico`, `2d6 [${r.rolls.join(", ")}] ${fmtMod(f.phys)} = <strong>${r.sum + f.phys}</strong>`);
+  if (type === "ment") addLog(`${prefix} — Mental`, `2d6 [${r.rolls.join(", ")}] ${fmtMod(f.ment)} = <strong>${r.sum + f.ment}</strong>`);
+  if (type === "atk") addLog(`${prefix} — Ataque`, `2d6 [${r.rolls.join(", ")}] ${fmtMod(f.phys)} = <strong>${r.sum + f.phys}</strong> (Dano 1d6: ${d(6)})`, "combat");
+  if (type === "sv") {
+    const ok = r.sum >= f.sv;
+    addLog(`${prefix} — SV ${f.sv}`, `2d6 = <strong>${r.sum}</strong> → ${ok ? "Sucesso" : "Falha"}`);
+  }
+  if (type === "moral") {
+    const ok = r.sum <= moral;
+    addLog(`${prefix} — Moral ${moral}`, `2d6 = <strong>${r.sum}</strong> → ${ok ? "Permanece fiel!" : "Hesita / Recua!"}`);
+  }
+}
+
+function renderAllCharacters() {
+  const container = document.getElementById("charactersContainer");
+  const allSpells = getAllSpells();
+  const targetedMonster = getTargetedMonster();
+  const aliveMonsters = state.combat.monsters.filter(m => m.hpCur > 0);
+  const spellTargetOpts = getAvailableSpellTargets();
+
+  container.innerHTML = state.chars.map((char, cIdx) => {
+    const isActive = state.activeCharIdx === cIdx;
+    const xpNext = { 1:1000, 2:2000, 3:4000, 4:8000, 5:16000, 6:32000, 7:64000, 8:"MÁX" }[char.level] || 1000;
+    const sneakDice = getSneakDice(char);
+    let perk = "";
+    if (char.class === "Combatente") perk = `Bônus Ataque: +${getClassCombatBonus(char)}`;
+    else if (char.class === "Especialista") perk = `Furtivo: +${sneakDice}d6`;
+    else perk = `Conjuração/Caos: +${char.level}`;
+
+    const activeTab = char.activeTab || "tabActions";
+    const mDist = targetedMonster ? (targetedMonster.distance || state.combat.distance || "Curto") : null;
+
+    let rangeBannerHtml = "";
+    if (aliveMonsters.length === 0) {
+      rangeBannerHtml = `<div class="range-target-panel"><span style="color:var(--text-muted);">Nenhum monstro em cena. Adicione inimigos na janela <b>Dice Roll & Combate</b> para mirar.</span></div>`;
+    } else {
+      rangeBannerHtml = `
+        <div class="range-target-panel">
+          <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:200px;">
+            <span>🎯 <strong>Alvo Mirado em Cena:</strong></span>
+            <select onchange="setTargetMonster(this.value)" style="width:auto;flex:1;padding:4px 6px;font-size:12px;">
+              <option value="">-- Sem alvo mirado --</option>
+              ${aliveMonsters.map(m => `<option value="${m.id}" ${targetedMonster && targetedMonster.id === m.id ? "selected" : ""}>${escapeAttr(m.name)} (CA ${m.ca} • Distância: ${m.distance || state.combat.distance})</option>`).join("")}
+            </select>
+          </div>
+          ${targetedMonster ? `<span class="badge badge-danger">Distância do Alvo: ${mDist}</span>` : ""}
+        </div>
+      `;
+    }
+
+    const weaponsHtml = (char.weapons || []).map((w, wIdx) => {
+      const wRange = w.range || "Curto";
+      let rangeStatusHtml = "";
+      let outOfRange = false;
+
+      if (targetedMonster) {
+        if (isDistanceInRange(wRange, mDist)) {
+          rangeStatusHtml = `<span class="in-range-text">✔ No alcance de ${escapeAttr(targetedMonster.name)} (${mDist})</span>`;
+        } else {
+          outOfRange = true;
+          rangeStatusHtml = `<span class="out-of-range-text">⚠️ Fora de alcance! ${escapeAttr(targetedMonster.name)} está em distância ${mDist} (Arma: ${wRange})</span>`;
+        }
+      }
+
+      return `
+        <div class="item-row" style="${outOfRange ? "border-color:rgba(239,68,68,0.55);" : ""}">
+          <div style="flex:1;min-width:140px;">
+            <input type="text" value="${escapeAttr(w.name)}" onchange="state.chars[${cIdx}].weapons[${wIdx}].name=this.value;saveLocal();" style="font-weight:700;margin-bottom:4px;">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;">
+              <select onchange="state.chars[${cIdx}].weapons[${wIdx}].dmg=this.value;saveLocal();" style="width:auto;padding:3px 6px;">
+                <option value="1d3" ${w.dmg==="1d3"?"selected":""}>Improvisada (1d3)</option>
+                <option value="1d6" ${w.dmg==="1d6"?"selected":""}>Comum (1d6)</option>
+                <option value="2d6" ${w.dmg==="2d6"?"selected":""}>Extraordinária (2d6)</option>
+              </select>
+              <select onchange="state.chars[${cIdx}].weapons[${wIdx}].range=this.value;renderAllCharacters();saveLocal();" style="width:auto;padding:3px 6px;" title="Alcance da Arma">
+                <option value="Curto" ${wRange==="Curto"?"selected":""}>Alcance: Curto</option>
+                <option value="Médio" ${wRange==="Médio"?"selected":""}>Alcance: Médio</option>
+                <option value="Longo" ${wRange==="Longo"?"selected":""}>Alcance: Longo</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:3px;margin:0;cursor:pointer;">
+                <input type="checkbox" ${w.spec?"checked":""} onchange="state.chars[${cIdx}].weapons[${wIdx}].spec=this.checked;saveLocal();"> Esp.
+              </label>
+            </div>
+            ${rangeStatusHtml}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="${outOfRange ? "btn-danger" : "btn-accent"} btn-sm" onclick="rollWeaponAttack(${cIdx}, ${wIdx}, false)" ${outOfRange ? 'title="Alvo fora de alcance"' : ""}>⚔️ Atacar</button>
+            ${sneakDice > 0 ? `<button class="btn-sm" onclick="rollWeaponAttack(${cIdx}, ${wIdx}, true)">🗡️ Furtivo (+${sneakDice}d6)</button>` : ""}
+            <button class="btn-xs btn-danger" onclick="removeWeapon(${cIdx}, ${wIdx})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const skillsHtml = (char.skills || []).map((s, sIdx) => {
+      const info = SKILLS_DATA.find(x => x.name === s.name) || SKILLS_DATA[0];
+      const bonus = s.improved ? 2 : 1;
+      return `
+        <div class="item-row" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select onchange="state.chars[${cIdx}].skills[${sIdx}].name=this.value;renderAllCharacters();saveLocal();" style="flex:1;">
+              ${SKILLS_DATA.map(sd => `<option value="${sd.name}" ${sd.name===s.name?"selected":""}>${sd.name}</option>`).join("")}
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:3px;margin:0;white-space:nowrap;cursor:pointer;">
+              <input type="checkbox" ${s.improved?"checked":""} onchange="state.chars[${cIdx}].skills[${sIdx}].improved=this.checked;renderAllCharacters();saveLocal();"> Aprimorada
+            </label>
+            <button class="btn-xs btn-danger" onclick="removeSkill(${cIdx}, ${sIdx})">✕</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">${info.desc}</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="text" placeholder="Detalhe (ex.: Espada, Ferreiro, Élfico...)" value="${escapeAttr(s.note)}" onchange="state.chars[${cIdx}].skills[${sIdx}].note=this.value;saveLocal();" style="flex:1;">
+            ${s.name === "Preparo" ? `
+              <span class="badge">Usos: ${s.uses}/${s.improved?2:1}</span>
+              <button class="btn-xs" onclick="state.chars[${cIdx}].skills[${sIdx}].uses=(state.chars[${cIdx}].skills[${sIdx}].uses+1)%${s.improved?3:2};renderAllCharacters();saveLocal();">Usar</button>
+            ` : `
+              <button class="btn-xs btn-accent" onclick="rollSkillTest(${cIdx}, '${escapeAttr(s.name)}', ${bonus})">🎲 +${bonus}</button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const spellsHtml = (char.spells || []).length === 0
+      ? `<div style="color:var(--text-muted);font-size:12px;">Nenhuma magia aprendida ainda. Aprenda pelo catálogo ou crie sua própria magia acima.</div>`
+      : char.spells.map(name => {
+          const sp = allSpells.find(s => s.name === name);
+          if (!sp) return "";
+          const cMax = Math.min(12, sp.chaos[1] + (char.insistence || 0));
+          const currentTarget = (char.spellTargets && char.spellTargets[name]) || "";
+          const safeSpellName = sp.name.replace(/'/g, "\\'");
+          return `
+            <div class="spell-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <div>
+                  <strong>${escapeAttr(sp.name)}</strong>
+                  <span class="badge badge-purple">Caos ${sp.chaos[0]}-${cMax}</span>
+                  <span class="badge badge-info">${sp.range}</span>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn-xs btn-info" onclick="shareSpellToChat(${cIdx}, '${safeSpellName}')" title="Enviar descrição e efeitos da magia para o chat do Dice Roll">💬 Enviar ao Chat</button>
+                  <button class="btn-xs btn-danger" onclick="forgetSpell(${cIdx}, '${safeSpellName}')">✕</button>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${escapeAttr(sp.desc)}</div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--bg-input);padding:5px 7px;border-radius:6px;border:1px solid var(--border);">
+                <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;">🎯 Alvo da Magia:</span>
+                <select onchange="setSpellTarget(${cIdx}, '${safeSpellName}', this.value)" style="font-size:11px;padding:3px 6px;">
+                  ${spellTargetOpts.map(o => `<option value="${escapeAttr(o.value)}" ${currentTarget === o.value ? "selected" : ""}>${escapeAttr(o.label)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="spell-diff-row">
+                ${sp.diffs.map(df => `<button class="btn-xs btn-accent" onclick="castSpell(${cIdx}, '${safeSpellName}', ${df.d})">Dif ${df.d}: ${escapeAttr(df.e)}</button>`).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+    const gearHtml = (char.gear || []).map((item, gIdx) => `
+      <div class="item-row">
+        <span>${escapeAttr(item)}</span>
+        <button class="btn-xs btn-danger" onclick="state.chars[${cIdx}].gear.splice(${gIdx},1);renderAllCharacters();saveLocal();">✕</button>
+      </div>
+    `).join("");
+
+    const moral = getCharFollowerMoral(char);
+    const followersHtml = (char.followers || []).length === 0
+      ? `<div style="color:var(--text-muted);font-size:12px;">Nenhum seguidor contratado para este personagem.</div>`
+      : char.followers.map((f, fIdx) => `
+        <div class="item-row">
+          <div style="flex:1;min-width:160px;">
+            <input type="text" value="${escapeAttr(f.name)}" onchange="state.chars[${cIdx}].followers[${fIdx}].name=this.value;saveLocal();" style="font-weight:700;margin-bottom:3px;">
+            <div style="font-size:11px;color:var(--text-muted);">
+              PV: <strong>${f.hpCur}/${f.hpMax}</strong> • CA: ${f.ca} • Fís ${fmtMod(f.phys)} • Men ${fmtMod(f.ment)} • Moral ${moral} (${f.wage} PO/dia)
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            <button class="btn-xs" onclick="state.chars[${cIdx}].followers[${fIdx}].hpCur=Math.max(0,state.chars[${cIdx}].followers[${fIdx}].hpCur-1);renderAllCharacters();saveLocal();">-1 PV</button>
+            <button class="btn-xs" onclick="state.chars[${cIdx}].followers[${fIdx}].hpCur=Math.min(state.chars[${cIdx}].followers[${fIdx}].hpMax,state.chars[${cIdx}].followers[${fIdx}].hpCur+1);renderAllCharacters();saveLocal();">+1 PV</button>
+            <button class="btn-xs btn-accent" onclick="rollCharFollowerTest(${cIdx},'${f.id}','phys')">Fís</button>
+            <button class="btn-xs btn-accent" onclick="rollCharFollowerTest(${cIdx},'${f.id}','ment')">Men</button>
+            <button class="btn-xs btn-accent" onclick="rollCharFollowerTest(${cIdx},'${f.id}','atk')">Atq</button>
+            <button class="btn-xs" onclick="rollCharFollowerTest(${cIdx},'${f.id}','sv')">SV</button>
+            <button class="btn-xs" onclick="rollCharFollowerTest(${cIdx},'${f.id}','moral')">Moral</button>
+            <button class="btn-xs btn-danger" onclick="state.chars[${cIdx}].followers.splice(${fIdx},1);renderAllCharacters();saveLocal();">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+    return `
+      <section class="char-sheet-block ${isActive ? "active-char" : ""}" onmousedown="selectActiveCharacterSilent(${cIdx})">
+        <div class="card" style="margin:0;">
+          <div class="card-header">
+            <div class="card-title">
+              🛡️ <span id="charTitleText_${cIdx}">${escapeAttr(char.name || `Personagem #${cIdx + 1}`)}</span>
+              ${isActive ? '<span class="badge badge-success">Ativo</span>' : `<button class="btn-xs" onclick="setActiveCharacter(${cIdx})">Ativar</button>`}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn-accent btn-sm" onclick="generateRandomCharacter(${cIdx})">🎲 Gerar Aleatório</button>
+              <button class="btn-danger btn-sm" onclick="resetSheet(${cIdx})">🗑️ Limpar</button>
+              <button class="btn-sm" onclick="state.chars[${cIdx}].guideOpen=!state.chars[${cIdx}].guideOpen;renderAllCharacters();">📜 Guia 8 Passos</button>
+              ${state.chars.length > 1 ? `<button class="btn-danger btn-sm" onclick="removeCharacterSheet(${cIdx})" title="Excluir este personagem">✖ Excluir Ficha</button>` : ""}
+            </div>
+          </div>
+
+          <div style="display:${char.guideOpen ? "block" : "none"};background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
+            <strong>Criação Oficial (8 Passos):</strong>
+            1. Role 2d6 para <b>Físico</b> e <b>Mental</b> (2: -2 | 3-4: -1 | 5-9: 0 | 10-11: +1 | 12: +2).
+            2. <b>SV</b> inicial = 9.
+            3. <b>PV</b> = 1d6 + Físico (mín. 1).
+            4. Escolha 1 <b>Habilidade</b>.
+            5. Escolha/role <b>Arma</b> (1d6).
+            6. Escolha/role <b>Proteção</b> (2d6 → CA 6 a 9).
+            7. Escolha <b>Classe</b> (Especialista, Combatente ou Usuário de Magia).
+            8. Dê um <b>Nome</b>.
+          </div>
+
+          <div class="char-hero">
+            <div class="portrait-box" onclick="document.getElementById('portraitInput_${cIdx}').click()" title="Clique para enviar retrato">
+              ${char.portrait ? `<img src="${char.portrait}" alt="Retrato">` : `<span>📷<br>Retrato</span>`}
+              <input type="file" id="portraitInput_${cIdx}" accept="image/*" style="display:none" onchange="handleCharPortrait(${cIdx}, event)">
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="grid-3">
+                <div>
+                  <label>Nome do Personagem</label>
+                  <input type="text" value="${escapeAttr(char.name)}" placeholder="Ex.: Aldric das Cinzas" oninput="state.chars[${cIdx}].name=this.value;const t=document.getElementById('charTitleText_${cIdx}');if(t)t.textContent=this.value||'Personagem #${cIdx+1}';saveLocal();">
+                </div>
+                <div>
+                  <label>Classe</label>
+                  <select onchange="state.chars[${cIdx}].class=this.value;renderAllCharacters();saveLocal();">
+                    <option value="Combatente" ${char.class==="Combatente"?"selected":""}>Combatente (Bônus Ataque)</option>
+                    <option value="Especialista" ${char.class==="Especialista"?"selected":""}>Especialista (Ataque Furtivo)</option>
+                    <option value="UsuarioMagia" ${char.class==="UsuarioMagia"?"selected":""}>Usuário de Magia (Conjuração & Caos)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Nível (1–8)</label>
+                  <input type="number" min="1" max="8" value="${char.level}" onchange="onCharLevelChange(${cIdx}, this.value)">
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label>Proteção (Define CA)</label>
+                  <select onchange="onCharArmorChange(${cIdx}, this.value)">
+                    <option value="6" ${char.armor==="6"?"selected":""}>Sem proteção (CA 6)</option>
+                    <option value="7" ${char.armor==="7"?"selected":""}>Proteção Leve (CA 7)</option>
+                    <option value="8" ${char.armor==="8"?"selected":""}>Proteção Relevante (CA 8)</option>
+                    <option value="9" ${char.armor==="9"?"selected":""}>Proteção Relevante + Escudo (CA 9)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Experiência (XP)</label>
+                  <div style="display:flex;gap:4px;">
+                    <input type="number" value="${char.xp}" min="0" onchange="state.chars[${cIdx}].xp=parseInt(this.value)||0;saveLocal();">
+                    <span class="badge" style="align-self:center;white-space:nowrap;">Próx: ${xpNext}</span>
+                  </div>
+                </div>
+                <div>
+                  <label>Ouro (PO)</label>
+                  <input type="number" value="${char.gold}" min="0" onchange="state.chars[${cIdx}].gold=parseInt(this.value)||0;saveLocal();">
+                </div>
+              </div>
+
+              <div>
+                <label>Aparência, Traços & Antecedente</label>
+                <input type="text" value="${escapeAttr(char.desc)}" placeholder="Cicatrizes, vestes, motivação ou pactos..." oninput="state.chars[${cIdx}].desc=this.value;saveLocal();">
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid" style="margin-top:12px;">
+            <div class="stat-box">
+              <label>Físico</label>
+              <div class="val">${fmtMod(char.phys)}</div>
+              <div class="stat-controls">
+                <button class="btn-xs" onclick="modCharStat(${cIdx}, 'phys', -1)">-</button>
+                <button class="btn-xs" onclick="modCharStat(${cIdx}, 'phys', 1)">+</button>
+                <button class="btn-accent btn-xs" onclick="rollCharAttr(${cIdx}, 'Físico', ${char.phys})">🎲 2d6</button>
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <label>Mental</label>
+              <div class="val">${fmtMod(char.ment)}</div>
+              <div class="stat-controls">
+                <button class="btn-xs" onclick="modCharStat(${cIdx}, 'ment', -1)">-</button>
+                <button class="btn-xs" onclick="modCharStat(${cIdx}, 'ment', 1)">+</button>
+                <button class="btn-accent btn-xs" onclick="rollCharAttr(${cIdx}, 'Mental', ${char.ment})">🎲 2d6</button>
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <label>Pontos de Vida (PV)</label>
+              <div class="val">${char.hpCur} / ${char.hpMax}</div>
+              <div class="sub">Morte em: -${char.level} PV</div>
+              <div class="stat-controls">
+                <button class="btn-danger btn-xs" onclick="modCharHP(${cIdx}, -1)">-1</button>
+                <button class="btn-success btn-xs" onclick="modCharHP(${cIdx}, 1)">+1</button>
+                <button class="btn-xs" onclick="modCharMaxHP(${cIdx}, 1)" title="Aumentar PV Máx">+Máx</button>
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <label>Salvaguarda (SV)</label>
+              <div class="val">${char.sv}</div>
+              <div class="sub">Meta 2d6 ≥ SV</div>
+              <div class="stat-controls">
+                <button class="btn-xs" onclick="modCharSV(${cIdx}, -1)">-</button>
+                <button class="btn-xs" onclick="modCharSV(${cIdx}, 1)">+</button>
+                <button class="btn-accent btn-xs" onclick="rollCharSave(${cIdx})">🎲 SV</button>
+              </div>
+            </div>
+
+            <div class="stat-box">
+              <label>Classe de Armadura</label>
+              <div class="val">${char.ca}</div>
+              <div class="sub">${perk}</div>
+              <div class="stat-controls">
+                <button class="btn-xs" onclick="modCharCA(${cIdx}, -1)">-</button>
+                <button class="btn-xs" onclick="modCharCA(${cIdx}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:var(--text-muted);font-weight:700;">CONDIÇÕES:</span>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.exhausted?"checked":""} onchange="state.chars[${cIdx}].conditions.exhausted=this.checked;saveLocal();"> Exausto (-1)</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.frightened?"checked":""} onchange="state.chars[${cIdx}].conditions.frightened=this.checked;saveLocal();"> Amedrontado (-1)</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.poisoned?"checked":""} onchange="state.chars[${cIdx}].conditions.poisoned=this.checked;saveLocal();"> Envenenado</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;"><input type="checkbox" ${char.conditions.unconscious?"checked":""} onchange="state.chars[${cIdx}].conditions.unconscious=this.checked;saveLocal();"> Inconsciente (0 PV)</label>
+          </div>
+
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="tabs">
+              <button class="tab-btn ${activeTab==="tabActions"?"active":""}" onclick="state.chars[${cIdx}].activeTab='tabActions';renderAllCharacters();">⚔️ Ataques & Habilidades</button>
+              <button class="tab-btn ${activeTab==="tabMagic"?"active":""}" onclick="state.chars[${cIdx}].activeTab='tabMagic';renderAllCharacters();">✨ Grimório & Caos</button>
+              <button class="tab-btn ${activeTab==="tabGear"?"active":""}" onclick="state.chars[${cIdx}].activeTab='tabGear';renderAllCharacters();">🎒 Inventário & Flechas</button>
+              <button class="tab-btn ${activeTab==="tabFollowers"?"active":""}" onclick="state.chars[${cIdx}].activeTab='tabFollowers';renderAllCharacters();">👥 Seguidores</button>
+              <button class="tab-btn ${activeTab==="tabRules"?"active":""}" onclick="state.chars[${cIdx}].activeTab='tabRules';renderAllCharacters();">📘 Regras Rápidas</button>
+            </div>
+
+            <div class="tab-pane ${activeTab==="tabActions"?"active":""}">
+              ${rangeBannerHtml}
+              <div class="grid-2">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong>Armas & Ataques</strong>
+                    <button class="btn-sm btn-accent" onclick="addWeapon(${cIdx})">+ Arma</button>
+                  </div>
+                  ${weaponsHtml}
+                </div>
+
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong>Habilidades do Personagem</strong>
+                    <button class="btn-sm btn-accent" onclick="addSkill(${cIdx})">+ Habilidade</button>
+                  </div>
+                  ${skillsHtml}
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane ${activeTab==="tabMagic"?"active":""}">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+                <div>
+                  <strong>Insistência na Conjuração:</strong>
+                  <span class="badge badge-purple">+${char.insistence || 0} na faixa de Caos</span>
+                  <div style="font-size:11px;color:var(--text-muted);">Cada falha consecutiva na mesma magia sobe a faixa natural de Caos em +1 (até 2-12).</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn-sm" onclick="resetInsistence(${cIdx})">🔄 Resetar Insistência</button>
+                  <button class="btn-sm btn-accent" onclick="rollChaosMagic(${cIdx})">🌀 Rolar Caos Mágico</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                <select id="spellCatalogSelect_${cIdx}" style="flex:1;min-width:190px;">
+                  ${allSpells.map((sp, i) => `<option value="${i}">${sp.d66 ? `[${sp.d66}] ` : ""}${escapeAttr(sp.name)} (Caos ${sp.chaos[0]}-${sp.chaos[1]})</option>`).join("")}
+                </select>
+                <button class="btn-accent btn-sm" onclick="learnSelectedSpell(${cIdx})">+ Aprender</button>
+                <button class="btn-sm" onclick="learnRandomSpell(${cIdx})">🎲 Aleatória (d66)</button>
+                <button class="btn-info btn-sm" onclick="openCustomSpellModal(${cIdx})">🪄 Criar Magia Própria</button>
+              </div>
+
+              ${spellsHtml}
+            </div>
+
+            <div class="tab-pane ${activeTab==="tabGear"?"active":""}">
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;background:var(--bg-card);padding:10px;border-radius:8px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong>🏹 Flechas:</strong>
+                  <button class="btn-xs" onclick="state.chars[${cIdx}].arrows=Math.max(0,state.chars[${cIdx}].arrows-1);renderAllCharacters();saveLocal();">-1</button>
+                  <span style="font-weight:800;font-size:15px;">${char.arrows}</span>
+                  <button class="btn-xs" onclick="state.chars[${cIdx}].arrows+=1;renderAllCharacters();saveLocal();">+1</button>
+                  <button class="btn-xs" onclick="addCharArrowsRoll(${cIdx})">🎲 +4d6</button>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <input type="text" id="newItemInput_${cIdx}" placeholder="Ex.: Corda, Pé de cabra, Kit médico, Ferramentas...">
+                <button class="btn-accent btn-sm" onclick="addCharGearItem(${cIdx})">+ Adicionar</button>
+              </div>
+              ${gearHtml}
+            </div>
+
+            <div class="tab-pane ${activeTab==="tabFollowers"?"active":""}">
+              <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong>Moral Base de Seguidores:</strong> <span class="badge">${moral}</span>
+                  <div style="font-size:11px;color:var(--text-muted);">Calculado pelo Mental (+2→8, +1→7, 0→6, -1→5, -2→4).</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <select id="hirelingPreset_${cIdx}" style="width:auto;">
+                    <option value="Carregador|1|1d6|6|0|0">Carregador (1 PO/dia)</option>
+                    <option value="Guia|2|1d6|7|0|+1">Guia (2 PO/dia)</option>
+                    <option value="Ferreiro|3|1d6|7|+1|0">Ferreiro (3 PO/dia)</option>
+                    <option value="Curandeiro|3|1d6|6|0|+1">Curandeiro (3 PO/dia)</option>
+                    <option value="Mercenário|5|1d6+2|8|+1|0">Mercenário (5 PO/dia)</option>
+                    <option value="Navegador|8|1d6|7|0|+1">Navegador (8 PO/dia)</option>
+                    <option value="Alquimista|35|1d6|6|0|+2">Alquimista (35 PO/dia)</option>
+                  </select>
+                  <button class="btn-accent btn-sm" onclick="addCharFollower(${cIdx})">+ Contratar</button>
+                </div>
+              </div>
+              ${followersHtml}
+            </div>
+
+            <div class="tab-pane ${activeTab==="tabRules"?"active":""}" style="font-size:12px;">
+              <div class="grid-2">
+                <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+                  <strong>Testes & Dificuldades (2d6 + Atributo)</strong>
+                  <ul style="margin:6px 0 0 16px;">
+                    <li>Normal: <b>7</b> | Difícil: <b>10</b> | Extremo: <b>12</b></li>
+                    <li>Mais Fácil: 3d6 (descarta maior) | Mais Difícil: 3d6 (descarta menor)</li>
+                    <li><b>Salvaguarda:</b> 2d6 ≥ SV (sobe 1 ponto nos níveis pares: 9→8→7→6→5)</li>
+                  </ul>
+                </div>
+                <div style="background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);">
+                  <strong>Combate, Distância & Morte</strong>
+                  <ul style="margin:6px 0 0 16px;">
+                    <li><b>Iniciativa:</b> 1d6 cada lado (menor age 1º; depois alterna).</li>
+                    <li><b>Distâncias:</b> Curto (corpo a corpo), Médio (aproximar), Longo (distância longa).</li>
+                    <li><b>0 PV:</b> Inconsciente; SV por rodada para estabilizar (falha perde 1 PV). Morre em <b>-Nível PV</b>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }).join("");
+}
+
+/* ==================== RECURSOS DA EXPEDIÇÃO ==================== */
+function modResources(delta) {
+  state.resources = Math.min(6, Math.max(1, state.resources + delta));
+  updateResourcesUI();
+  saveLocal();
+  broadcastState();
+}
+function checkResources() {
+  playDiceSound();
+  const r = d(6);
+  if (r <= state.resources) {
+    state.resources = Math.min(6, state.resources + 1);
+    addLog("🎒 Checagem de Recursos", `1d6 = <strong>${r}</strong> ≤ ${state.resources - 1} → Recursos pioraram para <strong>${state.resources}/6</strong>!`, "combat");
+  } else {
+    addLog("🎒 Checagem de Recursos", `1d6 = <strong>${r}</strong> > ${state.resources} → Suprimentos estáveis (${state.resources}/6).`, "success");
+  }
+  updateResourcesUI();
+  saveLocal();
+  broadcastState();
+}
+function rollInitialPrep() {
+  playDiceSound();
+  const r = rollDice(2, 6).sum;
+  if (r <= 4) state.resources = 3;
+  else if (r <= 9) state.resources = 2;
+  else state.resources = 1;
+  updateResourcesUI();
+  addLog("🎒 Preparação Inicial", `2d6 = <strong>${r}</strong> → Recursos iniciais: <strong>${state.resources}</strong>.`);
+  saveLocal();
+  broadcastState();
+}
+function updateResourcesUI() {
+  document.getElementById("resourceValDisplay").textContent = state.resources;
+  const labels = { 1: "1 — Bem preparada", 2: "2 — Normal", 3: "3 — Improvisada", 4: "4 — Escassa", 5: "5 — Crítica", 6: "6 — SEM RECURSOS" };
+  const badge = document.getElementById("resourceStatusBadge");
+  badge.textContent = labels[state.resources] || state.resources;
+  badge.className = state.resources >= 6 ? "badge badge-danger" : "badge";
+  document.getElementById("resourceWarning").style.display = state.resources >= 6 ? "block" : "none";
+}
+
+/* ==================== NARRADOR & SOLO PROCEDURAL ==================== */
+function generateNextHex() {
+  playDiceSound();
+  const cur = document.getElementById("currentTerrain").value;
+  const r = rollDice(2, 6).sum;
+  const tables = {
+    "Planície": { 2:"Pântano",3:"Pântano",4:"Floresta",5:"Floresta",6:"Planície",7:"Planície",8:"Planície",9:"Planície",10:"Colina",11:"Colina",12:"Montanha" },
+    "Floresta": { 2:"Montanha",3:"Pântano",4:"Colina",5:"Colina",6:"Floresta",7:"Floresta",8:"Floresta",9:"Floresta",10:"Planície",11:"Planície",12:"Planície" },
+    "Pântano":  { 2:"Colina",3:"Pântano",4:"Pântano",5:"Planície",6:"Pântano",7:"Pântano",8:"Pântano",9:"Pântano",10:"Planície",11:"Planície",12:"Planície" },
+    "Colina":   { 2:"Deserto",3:"Floresta",4:"Montanha",5:"Montanha",6:"Colina",7:"Colina",8:"Colina",9:"Colina",10:"Planície",11:"Planície",12:"Planície" },
+    "Montanha": { 2:"Deserto",3:"Planície",4:"Floresta",5:"Montanha",6:"Montanha",7:"Montanha",8:"Montanha",9:"Montanha",10:"Montanha",11:"Colina",12:"Colina" },
+    "Deserto":  { 2:"Montanha",3:"Colina",4:"Colina",5:"Deserto",6:"Deserto",7:"Deserto",8:"Deserto",9:"Deserto",10:"Deserto",11:"Colina",12:"Colina" }
+  };
+  const nextT = tables[cur][r];
+  document.getElementById("currentTerrain").value = nextT;
+  const hasFeature = d(6) === 1;
+  const featText = hasFeature ? `✨ Característica marcante (1d6=${d(6)})` : "Sem característica especial";
+  state.solo.hexes.push({ num: state.solo.hexes.length + 1, terrain: nextT, note: featText });
+  renderHexMap();
+  const out = document.getElementById("wildernessOutput");
+  out.style.display = "block";
+  out.textContent = `Novo Hex #${state.solo.hexes.length}: ${nextT} (2d6=${r}) • ${featText}`;
+  addLog("🗺️ Novo Hex Gerado", `Terreno: <strong>${nextT}</strong> (${featText}).`);
+  saveLocal();
+}
+
+function runNewDayWilderness() {
+  playDiceSound();
+  state.solo.day += 1;
+  document.getElementById("soloDayCount").textContent = state.solo.day;
+  const ter = document.getElementById("currentTerrain").value;
+  const threshold = ter === "Planície" ? 1 : (["Montanha","Pântano"].includes(ter) ? 3 : 2);
+  const enc1 = d(6) <= threshold;
+  const enc2 = d(6) <= threshold;
+  let summary = `🌅 Dia ${state.solo.day} em ${ter}:\n• Meio do dia: ${enc1 ? "⚠️ ENCONTRO!" : "Tranquilo"}\n• Fim do dia: ${enc2 ? "⚠️ ENCONTRO!" : "Tranquilo"}`;
+  if (!enc1 && !enc2) {
+    state.chars.forEach(c => { if (c.hpCur < c.hpMax) c.hpCur += 1; });
+    renderAllCharacters();
+    summary += `\n• Descanso noturno: +1 PV recuperado pelo grupo.`;
+  }
+  const out = document.getElementById("wildernessOutput");
+  out.style.display = "block";
+  out.textContent = summary;
+  addLog(`🌅 Dia ${state.solo.day} (${ter})`, summary.replace(/\n/g, "<br>"));
+  checkResources();
+  saveLocal();
+}
+
+function rollWildernessDiscovery() {
+  playDiceSound();
+  const r = rollDice(2, 6).sum;
+  const map = { 2:"Anomalia ou Estranho (d66)", 3:"Cidade ou Assentamento", 4:"Ruína ou Estrutura", 5:"Ruína ou Estrutura", 6:"Criatura", 7:"Criatura", 8:"Criatura", 9:"NPC ou Grupo", 10:"NPC ou Grupo", 11:"Perigo ou Obstáculo", 12:"Recurso ou Oportunidade" };
+  const out = document.getElementById("wildernessOutput");
+  out.style.display = "block";
+  out.textContent = `Descoberta dos Ermos (2d6=${r}): ${map[r]}`;
+  addLog("🧭 Descoberta dos Ermos", `2d6 = <strong>${r}</strong> → <strong>${map[r]}</strong>`);
+}
+
+function rollRandomEncounter() {
+  playDiceSound();
+  const isWyrdoo = d(6) === 6;
+  const ter = document.getElementById("currentTerrain").value;
+  let res = "";
+  if (isWyrdoo) {
+    const wyr = BESTIARY.filter(b => b.type === "wyrdoo");
+    const pick = wyr[Math.floor(Math.random() * wyr.length)];
+    res = `🌀 WYRDOO! ${pick.name} (DV ${pick.dv}, CA ${pick.ca})`;
+  } else {
+    const norm = BESTIARY.filter(b => b.type === "normal");
+    const pick = norm[Math.floor(Math.random() * norm.length)];
+    res = `Encontro em ${ter}: ${pick.name} (DV ${pick.dv}, CA ${pick.ca})`;
+  }
+  const out = document.getElementById("wildernessOutput");
+  out.style.display = "block";
+  out.textContent = res;
+  addLog("👁️ Encontro Aleatório", res);
+}
+
+function rollEncounterProcedure() {
+  playDiceSound();
+  const sP = d(6) <= 2 ? "Surpreendido" : "Atento";
+  const sE = d(6) <= 2 ? "Surpreendido" : "Atento";
+  const distRoll = rollDice(2, 6).sum;
+  const dist = distRoll <= 3 ? "Curto (Perto)" : (distRoll <= 8 ? "Médio (Longe)" : "Longo (Muito Longe)");
+  const char = getActiveChar();
+  const reactRoll = rollDice(2, 6).sum + char.ment;
+  let react = "Cautelosa";
+  if (reactRoll <= 2) react = "Enfurecida (Ataca!)";
+  else if (reactRoll <= 5) react = "Hostil";
+  else if (reactRoll <= 8) react = "Cautelosa";
+  else if (reactRoll <= 11) react = "Receptiva";
+  else react = "Amigável";
+
+  const txt = `Surpresa: Jogadores [${sP}] / Encontro [${sE}] | Distância: ${dist} | Reação (2d6+Men=${reactRoll}): ${react}`;
+  const out = document.getElementById("wildernessOutput");
+  out.style.display = "block";
+  out.textContent = txt;
+  addLog("⚡ Procedimento de Encontro", txt);
+}
+
+function generateDungeonArea() {
+  playDiceSound();
+  const r = rollDice(2, 6).sum;
+  const structs = { 2:"Fim / Sem saída", 3:"Acesso Vertical", 4:"Passagem", 5:"Passagem", 6:"Sala", 7:"Sala", 8:"Sala", 9:"Passagem", 10:"Passagem", 11:"Bifurcação", 12:"Área Incomum" };
+  const sizes = ["Pequena (1T)", "Pequena (1T)", "Média (1T)", "Média (1T)", "Média (1T)", "Grande (2T)"];
+  const contents = { 2:"Anomalia ou Estranho", 3:"Tesouro ou Recurso", 4:"Tesouro ou Recurso", 5:"Perigo/Armadilha", 6:"Vazio", 7:"Vazio", 8:"Vazio", 9:"Vestígio ou Pista", 10:"Vestígio ou Pista", 11:"Criatura", 12:"Dois Conteúdos!" };
+  const cRoll = rollDice(2, 6).sum;
+  const txt = `Área (2d6=${r}): ${structs[r]} • Tamanho: ${sizes[d(6)-1]} • Conteúdo (2d6=${cRoll}): ${contents[cRoll]}`;
+  const out = document.getElementById("dungeonOutput");
+  out.style.display = "block";
+  out.textContent = txt;
+  addLog("🚪 Área de Dungeon", txt);
+}
+
+function advanceDungeonTurn(n) {
+  playTone(500);
+  state.solo.dungeonTurns += n;
+  const t = state.solo.dungeonTurns;
+  document.getElementById("dungeonTurnCount").textContent = t;
+  let alerts = [];
+  if (t % 3 === 0) {
+    const enc = d(6) <= 2;
+    alerts.push(enc ? "⚠️ Turno múltiplo de 3: ENCONTRO ALEATÓRIO (1-2)!" : "Turno múltiplo de 3: Sem encontro.");
+  }
+  if (t % 6 === 0) {
+    alerts.push("🎒 Turno múltiplo de 6: Checar Recursos!");
+    checkResources();
+  }
+  const out = document.getElementById("dungeonOutput");
+  out.style.display = "block";
+  out.textContent = `Turno de Dungeon: ${t} (${t * 10} min)` + (alerts.length ? "\n" + alerts.join("\n") : "");
+  saveLocal();
+}
+function resetDungeonTurns() {
+  state.solo.dungeonTurns = 0;
+  document.getElementById("dungeonTurnCount").textContent = "0";
+  saveLocal();
+}
+
+function generateInitialHook() {
+  playDiceSound();
+  const locais = ["uma torre inclinada sob tempestade", "uma antiga prisão inundada", "um monumento de pedra coberto de cinzas", "a entrada de uma cripta esquecida", "um posto avançado abandonado"];
+  const problemas = ["rastros impossíveis cercam o local", "uma luz azul neon pulsa do interior", "um mensageiro ferido pede ajuda", "vozes sussurram nomes em idioma morto", "mercenários cobram tributo na passagem"];
+  const txt = `Situação Inicial: Os personagens chegam a ${locais[Math.floor(Math.random()*locais.length)]}, onde ${problemas[Math.floor(Math.random()*problemas.length)]}.`;
+  const out = document.getElementById("dungeonOutput");
+  out.style.display = "block";
+  out.textContent = txt;
+  addLog("✨ Situação Inicial", txt);
+}
+
+function rollTreasureGenerator(kind) {
+  playDiceSound();
+  if (kind === "Pertences") {
+    if (d(6) <= 3) {
+      addLog("💰 Tesouro: Pertences", "1d6 (1-3): A criatura não carregava nada de valor.");
+      return;
+    }
+    const r = rollDice(2, 6).sum;
+    const coins = rollDice(2, 6).sum * 10;
+    addLog("💰 Tesouro: Pertences", `2d6 = <strong>${r}</strong> → Encontrou <strong>${coins} PO</strong>${r >= 7 ? " + 1 Tesouro Comum!" : "."}`);
+  } else {
+    const r = rollDice(2, 6).sum;
+    const coins = rollDice(3, 6).sum * 100;
+    addLog("👑 Tesouro de Covil", `2d6 = <strong>${r}</strong> → <strong>${coins} PO</strong> + Tesouros Comuns${r >= 8 ? " + Item Mágico!" : "."}`);
+  }
+}
+
+function rollMagicItem() {
+  playDiceSound();
+  const formas = ["Anel", "Espada", "Botas", "Amuleto", "Escudo", "Colar", "Machado", "Luvas", "Elmo", "Cajado", "Capa", "Adaga", "Livro"];
+  const props = ["+1 Ataque", "+1 Dano", "Escudo Mágico (+2 CA)", "Queda Suave", "Luz", "Detectar Magia", "Detectar Venenos", "Brânquias", "Pés Grudentos", "Levitação", "Forma Gasosa (1x/dia)", "Invisibilidade (1x/dia)", "Resistência ao Fogo (-1d6)", "Regeneração (+1 PV/descanso)"];
+  const f = formas[Math.floor(Math.random() * formas.length)];
+  const p = props[Math.floor(Math.random() * props.length)];
+  addLog("🪄 Objeto Mágico Gerado", `<strong>${f}</strong> com propriedade: <strong>${p}</strong>.`);
+}
+
+function renderHexMap() {
+  const grid = document.getElementById("hexMapGrid");
+  grid.innerHTML = state.solo.hexes.map((h, i) => `
+    <div class="hex-cell ${i === state.solo.hexes.length - 1 ? "current" : ""}">
+      <strong>Hex #${h.num} — ${h.terrain}</strong>
+      <div style="color:var(--text-muted);margin-top:2px;">${h.note}</div>
+    </div>
+  `).join("");
+}
+function clearHexMap() {
+  state.solo.hexes = [];
+  renderHexMap();
+  saveLocal();
+}
+
+function renderBestiary() {
+  const q = document.getElementById("bestiarySearch").value.toLowerCase();
+  const f = document.getElementById("bestiaryFilter").value;
+  const grid = document.getElementById("bestiaryGrid");
+  const filtered = BESTIARY.map((b, idx) => ({ ...b, idx })).filter(b => {
+    if (f !== "all" && b.type !== f) return false;
+    return b.name.toLowerCase().includes(q) || b.special.toLowerCase().includes(q);
+  });
+  grid.innerHTML = filtered.map(b => `
+    <div class="spell-card" style="margin:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <strong>${b.name} ${b.type === "wyrdoo" ? '<span class="badge badge-purple">Wyrdoo</span>' : ""}</strong>
+        <button class="btn-xs btn-accent" onclick="addSceneMonster(${b.idx})">+ Cena</button>
+      </div>
+      <div style="font-size:11px;color:var(--accent);margin:3px 0;">DV ${b.dv} | CA ${b.ca} | SV ${b.sv} | Moral ${b.moral}</div>
+      <div style="font-size:11px;"><strong>Ataques:</strong> ${b.attacks.join(" / ")}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${b.special}</div>
+    </div>
+  `).join("");
+}
+
+function fmtMod(n) { return n >= 0 ? `+${n}` : `${n}`; }
+
+/* ==================== DIÁRIO ==================== */
+function syncJournal(key, val) { state.journal[key] = val; saveLocal(); }
+function switchJournalSub(id, btn) {
+  document.querySelectorAll(".journal-sub").forEach(el => el.style.display = "none");
+  document.getElementById(id).style.display = "block";
+  btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function addJournalMonster() {
+  const name = document.getElementById("jmName").value.trim();
+  if (!name) return;
+  const dv = parseInt(document.getElementById("jmDV").value) || 1;
+  const status = document.getElementById("jmStatus").value.trim() || "Resolvido";
+  state.journal.monsters.push({ name, dv, status, xp: dv * 10 });
+  document.getElementById("jmName").value = "";
+  renderJournal();
+  saveLocal();
+}
+function addJournalTreasure() {
+  const name = document.getElementById("jtName").value.trim();
+  if (!name) return;
+  const val = parseInt(document.getElementById("jtVal").value) || 0;
+  state.journal.treasures.push({ name, val });
+  document.getElementById("jtName").value = "";
+  renderJournal();
+  saveLocal();
+}
+function renderJournal() {
+  document.getElementById("journalNotesText").value = state.journal.notes || "";
+  document.getElementById("journalNpcsText").value = state.journal.npcs || "";
+  document.getElementById("journalMonstersList").innerHTML = (state.journal.monsters || []).map((m, i) => `
+    <div class="item-row">
+      <span><strong>${escapeAttr(m.name)}</strong> (DV ${m.dv}) — ${escapeAttr(m.status)} <span class="badge">+${m.xp} XP</span></span>
+      <button class="btn-xs btn-danger" onclick="state.journal.monsters.splice(${i},1);renderJournal();saveLocal();">✕</button>
+    </div>
+  `).join("");
+
+  let totalPO = 0;
+  document.getElementById("journalTreasuresList").innerHTML = (state.journal.treasures || []).map((t, i) => {
+    totalPO += t.val;
+    return `
+      <div class="item-row">
+        <span><strong>${escapeAttr(t.name)}</strong> — ${t.val} PO</span>
+        <button class="btn-xs btn-danger" onclick="state.journal.treasures.splice(${i},1);renderJournal();saveLocal();">✕</button>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("treasureTotalPO").textContent = `${totalPO} PO`;
+  document.getElementById("treasureTotalXP").textContent = `${totalPO} XP`;
+}
+
+/* ==================== NAVEGAÇÃO & JANELA FLUTUANTE ==================== */
+function setAppMode(mode) {
+  playTone(460);
+  document.getElementById("playerView").style.display = mode === "player" ? "flex" : "none";
+  document.getElementById("narratorView").style.display = mode === "narrator" ? "flex" : "none";
+  document.getElementById("modePlayerBtn").classList.toggle("active", mode === "player");
+  document.getElementById("modeNarratorBtn").classList.toggle("active", mode === "narrator");
+}
+function setAccentColor(hex) {
+  state.accent = hex;
+  document.documentElement.style.setProperty("--accent", hex);
+  saveLocal();
+}
+
+function initFloatingDock() {
+  const dock = document.getElementById("floatingDock");
+  const handle = document.getElementById("dockDragHandle");
+  let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  const onDown = (clientX, clientY) => {
+    dragging = true;
+    const rect = dock.getBoundingClientRect();
+    origLeft = rect.left;
+    origTop = rect.top;
+    startX = clientX;
+    startY = clientY;
+    dock.style.right = "auto";
+    dock.style.left = origLeft + "px";
+    dock.style.top = origTop + "px";
+  };
+
+  const onMove = (clientX, clientY) => {
+    if (!dragging) return;
+    const rect = dock.getBoundingClientRect();
+    let newLeft = origLeft + (clientX - startX);
+    let newTop = origTop + (clientY - startY);
+    newLeft = Math.max(6, Math.min(window.innerWidth - rect.width - 6, newLeft));
+    newTop = Math.max(6, Math.min(window.innerHeight - 44, newTop));
+    dock.style.left = newLeft + "px";
+    dock.style.top = newTop + "px";
+  };
+
+  const onUp = () => { dragging = false; };
+
+  handle.addEventListener("mousedown", e => {
+    if (e.target.tagName === "BUTTON") return;
+    onDown(e.clientX, e.clientY);
+  });
+  window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+  window.addEventListener("mouseup", onUp);
+
+  handle.addEventListener("touchstart", e => {
+    if (e.target.tagName === "BUTTON") return;
+    const t = e.touches[0];
+    onDown(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (!dragging) return;
+    const t = e.touches[0];
+    onMove(t.clientX, t.clientY);
+  }, { passive: true });
+  window.addEventListener("touchend", onUp);
+}
+
+function toggleDockMinimize() {
+  playTone(500);
+  const dock = document.getElementById("floatingDock");
+  const btn = document.getElementById("dockMinBtn");
+  dock.classList.toggle("minimized");
+  btn.textContent = dock.classList.contains("minimized") ? "➕" : "—";
+}
+
+function resetDockPosition() {
+  playTone(520);
+  const dock = document.getElementById("floatingDock");
+  dock.classList.remove("minimized");
+  document.getElementById("dockMinBtn").textContent = "—";
+  dock.style.left = "auto";
+  dock.style.right = "16px";
+  dock.style.top = "64px";
+}
+
+/* ==================== SALA CO-OP ==================== */
+function openCoopModal() { document.getElementById("coopModal").classList.add("open"); }
+function closeCoopModal() { document.getElementById("coopModal").classList.remove("open"); }
+function createRandomRoom() {
+  document.getElementById("coopRoomInput").value = "MESA-" + Math.floor(1000 + Math.random() * 9000);
+}
+function joinCoopRoom() {
+  const code = document.getElementById("coopRoomInput").value.trim().toUpperCase();
+  if (!code) return;
+  if (coopChannel) coopChannel.close();
+  coopRoomCode = code;
+  coopChannel = new BroadcastChannel("classic_roll_coop_" + code);
+  coopChannel.onmessage = ev => {
+    const msg = ev.data;
+    if (msg.type === "log") {
+      addLog(`[${msg.sender}] ${msg.title}`, msg.detail, msg.logType, false);
+    } else if (msg.type === "state") {
+      state.resources = msg.resources;
+      state.combat = msg.combat;
+      updateResourcesUI();
+      updateCombatHeaderUI();
+      setCombatDistanceUIOnly(state.combat.distance);
+      renderSceneMonsters();
+      renderAllCharacters();
+    }
+  };
+  document.getElementById("coopStatusBtn").textContent = `🟢 Mesa: ${code}`;
+  document.getElementById("leaveCoopBtn").style.display = "inline-flex";
+  document.getElementById("coopRoomInfo").innerHTML = `Conectado à mesa <strong>${code}</strong>. Abra esta mesma página em outra aba e conecte ao mesmo código para sincronizar em tempo real.`;
+  addLog("🌐 Sala Co-op", `Conectado à mesa <strong>${code}</strong>.`, "success");
+}
+function leaveCoopRoom() {
+  if (!coopRoomCode) return;
+  const oldCode = coopRoomCode;
+  playTone(260);
+  if (coopChannel) {
+    coopChannel.close();
+    coopChannel = null;
+  }
+  coopRoomCode = "";
+  document.getElementById("coopStatusBtn").textContent = "🌐 Sala Co-op";
+  document.getElementById("leaveCoopBtn").style.display = "none";
+  document.getElementById("coopRoomInput").value = "";
+  document.getElementById("coopRoomInfo").textContent = "Você saiu da mesa. Nenhuma mesa conectada.";
+  addLog("🚪 Sala Co-op", `Saiu da mesa <strong>${oldCode}</strong>.`, "combat", false);
+}
+function setCombatDistanceUIOnly(dist) {
+  ["Curto", "Médio", "Longo"].forEach(k => {
+    const el = document.getElementById("dist" + (k === "Médio" ? "Medio" : k));
+    if (el) el.classList.toggle("active", k === dist);
+  });
+}
+function broadcastState() {
+  if (!coopChannel) return;
+  coopChannel.postMessage({ type: "state", resources: state.resources, combat: state.combat });
+}
+
+/* ==================== PERSISTÊNCIA LOCAL & JSON ==================== */
+function saveLocal() {
+  try { localStorage.setItem("classic_roll_v5_state", JSON.stringify(state)); } catch (e) {}
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem("classic_roll_v5_state") || localStorage.getItem("classic_roll_v4_state");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.char && !parsed.chars) {
+        parsed.chars = [{ ...parsed.char, insistence: parsed.insistence || 0 }];
+        delete parsed.char;
+      }
+      const rawChars = (Array.isArray(parsed.chars) && parsed.chars.length > 0) ? parsed.chars : [createDefaultCharacter(0)];
+      state = {
+        ...state,
+        ...parsed,
+        chars: rawChars.map((c, idx) => normalizeCharacter(c, idx)),
+        customSpells: Array.isArray(parsed.customSpells) ? parsed.customSpells : [],
+        combat: { ...state.combat, ...(parsed.combat || {}) },
+        solo: { ...state.solo, ...(parsed.solo || {}) },
+        journal: { ...state.journal, ...(parsed.journal || {}) }
+      };
+    }
+  } catch (e) {
+    state.chars = [createDefaultCharacter(0)];
+  }
+}
+function exportJSON() {
+  const mainName = getActiveChar().name || "classic-roll";
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${mainName.toLowerCase().replace(/\s+/g, "-")}-v5.3.json`;
+  a.click();
+}
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.char && !parsed.chars) {
+        parsed.chars = [{ ...parsed.char, insistence: parsed.insistence || 0 }];
+        delete parsed.char;
+      }
+      const rawChars = (Array.isArray(parsed.chars) && parsed.chars.length > 0) ? parsed.chars : [createDefaultCharacter(0)];
+      state = {
+        ...state,
+        ...parsed,
+        chars: rawChars.map((c, idx) => normalizeCharacter(c, idx)),
+        customSpells: Array.isArray(parsed.customSpells) ? parsed.customSpells : [],
+        combat: { ...state.combat, ...(parsed.combat || {}) },
+        solo: { ...state.solo, ...(parsed.solo || {}) },
+        journal: { ...state.journal, ...(parsed.journal || {}) }
+      };
+      updateAllUI();
+      saveLocal();
+      addLog("📂 Ficha Importada", "Dados carregados com sucesso.", "success");
+    } catch (err) { alert("Arquivo JSON inválido."); }
+  };
+  reader.readAsText(file);
+}
+
+function updateAllUI() {
+  document.documentElement.style.setProperty("--accent", state.accent);
+  document.getElementById("accentPicker").value = state.accent;
+  document.getElementById("soundBtn").textContent = state.sound ? "🔊 Som: ON" : "🔇 Som: OFF";
+  renderAllCharacters();
+  renderJournal();
+  updateResourcesUI();
+  updateCombatHeaderUI();
+  setCombatDistanceUIOnly(state.combat.distance || "Curto");
+  document.getElementById("soloCombatToggle").checked = state.combat.soloMode !== false;
+  renderSceneMonsters();
+  renderHexMap();
+  document.getElementById("soloDayCount").textContent = state.solo.day || 1;
+  document.getElementById("dungeonTurnCount").textContent = state.solo.dungeonTurns || 0;
+}
+
+/* ==================== INIT ==================== */
+window.addEventListener("DOMContentLoaded", () => {
+  loadLocal();
+  populateSceneMonsterSelect();
+  renderBestiary();
+  initFloatingDock();
+  updateAllUI();
+  addLog("🎲 Classic Roll V5.3 Pronto", "Ficha corrigida com sanitização segura, migração V4/JSON blindada e controles estáveis.");
+});
+</script>
+</body>
+</html>
